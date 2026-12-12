@@ -28,7 +28,7 @@ np_ref_index(
 - reference:
 
   A normalized `np_reference` (from
-  [`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md)).
+  [`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html)).
 
 - token_col:
 
@@ -37,7 +37,7 @@ np_ref_index(
 - stopwords:
 
   Tokens to drop (see
-  [`np_stopwords()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_stopwords.md)).
+  [`np_stopwords()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_stopwords.html)).
 
 - min_token_len:
 

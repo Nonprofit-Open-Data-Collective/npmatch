@@ -96,8 +96,11 @@
 #'
 #' @param query The prepared source frame, or a path to one. Defaults to
 #'   `00_sams/sam_query.csv` in the project.
-#' @param reference The reference BMF: raw data frame, [np_reference()], or
-#'   pre-normalized reference. May be `NULL` when `cache` holds a built bundle.
+#' @param reference The reference: raw data frame, [np_reference()], a
+#'   pre-normalized reference, or a matchdb reference from
+#'   `matchdb::md_compile()` / `matchdb::md_reference()`, whose precomputed
+#'   tables are used as they are (see [np_cascade()]). May be `NULL` when
+#'   `cache` holds a built bundle.
 #' @param project Project root. Defaults to [np_project_root()].
 #' @param cache Optional `.rds` bundle of the normalized reference, passed to
 #'   [np_run_batches()].
@@ -249,7 +252,8 @@ np_stage1_run <- function(query = NULL, reference = NULL,
   "street_uss", "street_bmf", "city_uss", "city_bmf",
   "state_uss", "state_bmf", "zip5_uss", "zip5_bmf",
   # the suite, and whether it means anything at this address (np_addr_freq)
-  "street_unit_uss", "street_unit_bmf", "geo_unit", "addr_note", "addr_class",
+  "street_unit_uss", "street_unit_bmf", "geo_unit", "geo_unit_same_kind",
+  "addr_note", "addr_class",
   "bmf_active")
 
 #' Run stage 2 - LLM adjudication of the MAYBE queue

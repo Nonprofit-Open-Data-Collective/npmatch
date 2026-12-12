@@ -16,6 +16,8 @@ produce.
   : Build a path inside the active project
 - [`np_project_status()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_project_status.md)
   : Report the status of a run project
+- [`np_signature_stamp()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_signature_stamp.md)
+  : Stamp a run's normalizer provenance
 - [`np_stage_schema()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_stage_schema.md)
   : The shared outcome schema
 - [`np_stage1_run()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_stage1_run.md)
@@ -35,7 +37,10 @@ produce.
 
 ## Match pipeline
 
-Block, compare, score, veto, select, and tier candidate pairs.
+Tiers 3–6: pre-prep the reference corpus, generate candidates by
+blocking, compare and score them, apply the veto rules, select and tier.
+[`np_cascade()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cascade.md)
+orchestrates all of it, and takes a matchdb reference directly.
 
 - [`np_cascade()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cascade.md)
   : Match with a progressive blocking cascade
@@ -60,6 +65,20 @@ Block, compare, score, veto, select, and tier candidate pairs.
 - [`np_route()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_route.md)
   : Route a tiered result to accept / review / unmatched
 
+## Entity families
+
+Roll a query up to the family its candidates belong to — a chapter of a
+federation, a hospital system, a school and its PTO — and tell a contest
+between strangers from one within a family. Both take cluster membership
+from
+[matchdb](https://nonprofit-open-data-collective.github.io/matchdb/)
+(`cluster_member` joined to `cluster`).
+
+- [`np_cluster_rollup()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cluster_rollup.md)
+  : Match one level up: roll candidates up to their family
+- [`np_pair_links()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_pair_links.md)
+  : Are a query's top two candidates one family?
+
 ## Batched matching
 
 Run the stage-1 cascade over a large source in evenly sized chunks.
@@ -69,10 +88,21 @@ Run the stage-1 cascade over a large source in evenly sized chunks.
 - [`np_run_batches()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_run_batches.md)
   : Run stage-1 matching in batches against a shared reference
 
-## Setup & normalization
+## Setup & standardization
 
-Map raw datasets onto canonical fields and normalize names and
-addresses.
+Tier 2: map any dataset onto the canonical fields, from which every
+later tier works. The standardization itself —
+[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html),
+[`np_name_core()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_name_core.html),
+the name, token and address statistics, and the signature that pins them
+— lives in
+[npnormalize](https://nonprofit-open-data-collective.github.io/npnormalize/)
+and is re-exported here unchanged.
+[`np_map_sam()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_maps.md)
+/
+[`np_map_bmf()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_maps.md)
+are the maps for the SAM-to-BMF deployment; write your own for another
+one.
 
 - [`np_config()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_config.md)
   : Configuration for a linkage run
@@ -82,15 +112,17 @@ addresses.
   : Construct a query frame
 - [`np_reference()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_reference.md)
   : Construct a reference frame
-- [`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md)
-  : Normalize a query or reference frame
-- [`np_normalize_signature()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize_signature.md)
-  : Fingerprint the normalizer
-- [`np_name_core()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_name_core.md)
-  [`np_name_placeholder()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_name_core.md)
-  : Exact-lookup name key and placeholder check for raw name strings
-- [`np_name_rules()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_name_rules.md)
-  : Name-normalization rule tables
+- [`reexports`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_normalize`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_normalize_signature`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_name_core`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_name_placeholder`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_name_rules`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_stopwords`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_name_freq`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_token_idf`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  [`np_addr_freq`](https://nonprofit-open-data-collective.github.io/npmatch/reference/reexports.md)
+  : Objects exported from other packages
 - [`np_map_bmf()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_maps.md)
   [`np_map_sam()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_maps.md)
   : Built-in schema maps
@@ -112,12 +144,6 @@ Do-not-match rules, token/name statistics, and model benchmarking.
   : Build a veto rule
 - [`np_default_passes()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_default_passes.md)
   : Default progressive blocking passes
-- [`np_stopwords()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_stopwords.md)
-  : Blocking stopwords
-- [`np_name_freq()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_name_freq.md)
-  : Name-key frequency table for a reference corpus
-- [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_token_idf.md)
-  : Per-token inverse document frequency for a reference corpus
 - [`np_default_weights()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_default_weights.md)
   : Default per-profile field weights
 - [`np_default_geo_weights()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_default_geo_weights.md)
@@ -135,7 +161,8 @@ Do-not-match rules, token/name statistics, and model benchmarking.
 
 ## Review & labeling hand-off
 
-Build review frames, LLM prompts, and calibration/labeling tools.
+Tier 6: package what the algorithm could not settle. Review frames, LLM
+prompts, and calibration/labeling tools.
 
 - [`np_label_frame()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_label_frame.md)
   : Build a labelling frame for training and evaluation
@@ -161,7 +188,11 @@ Build review frames, LLM prompts, and calibration/labeling tools.
 ## Data management, fetching & reporting
 
 Resolve data assets, fetch/prepare source files, run incremental diffs,
-and report on a run.
+and report on a run. These build a reference from raw NCCS BMF and SAM
+files;
+[matchdb](https://nonprofit-open-data-collective.github.io/matchdb/) is
+the shorter path to a reference, and supplies tier 1 (alias enumeration)
+as well.
 
 - [`np_data_root()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_data.md)
   [`np_data_path()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_data.md)

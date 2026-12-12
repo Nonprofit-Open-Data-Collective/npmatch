@@ -55,17 +55,19 @@ np_route(
 - source:
 
   Suffix for the query-side (source) columns, replacing `_x`. Default
-  `"uss"` (USASpending). The source varies; the reference is the BMF.
+  `"uss"` (USASpending), the shipped deployment's source.
 
 - reference:
 
   Suffix for the candidate-side (reference) columns, replacing `_y`.
-  Default `"bmf"`.
+  Default `"bmf"`. Set both for another pair of datasets — the layout
+  and the derived fields do not change.
 
 - id_label:
 
   Column name for the query key (`.id`), which is ambiguous. Default
-  `"uei"` (Unique Entity Identifier). The reference key is `ein`.
+  `"uei"` (Unique Entity Identifier), the key of the shipped
+  deployment's source; its reference key is `ein`.
 
 - bmf:
 
@@ -94,7 +96,7 @@ np_route(
 - token_idf:
 
   Optional token -\> IDF table from
-  [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_token_idf.md).
+  [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_token_idf.html).
   When given, the `name_*_tokenized` fields annotate each content token
   with its reference IDF (rarest first), exposing which tokens carry the
   match.

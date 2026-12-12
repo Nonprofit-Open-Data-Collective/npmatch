@@ -23,6 +23,7 @@ none. Two facts shape everything:
   rate, and either down-sample negatives or class-weight when fitting.
 
 ``` r
+
 library(data.table); library(rpart)
 pairs <- as.data.table(read.csv(
   np_fetch(np_source_urls()$url[np_source_urls()$key == "training_pairs_full"])))
@@ -35,6 +36,7 @@ The raw similarities are the backbone; a handful of engineered features
 attack the specific failure modes of pure string similarity.
 
 ``` r
+
 pairs[, name_exact    := as.integer(name_sim >= 0.999)]        # the jump at 1.0 is qualitative
 pairs[, log_name_freq := log1p(name_freq)]                     # distinctiveness (rare name = trustworthy)
 pairs[, subset_flag   := as.integer(name_match_type == "token_overlap")]  # one name inside the other
@@ -76,6 +78,7 @@ match rate — not the point estimate — plus a mechanism and enough
 support:
 
 ``` r
+
 wilson_u <- function(pos, n, z = 1.96) { p <- pos/n
   (p + z^2/(2*n) + z*sqrt((p*(1-p) + z^2/(4*n))/n)) / (1 + z^2/n) }
 pairs[, .(n = .N, matches = sum(match_yn), rate = mean(match_yn),
@@ -113,6 +116,7 @@ Fit a shallow, pruned CART on a grouped, down-sampled training split
 (all positives + ~15× negatives; queries never split across folds):
 
 ``` r
+
 ueis <- unique(pairs$uei); tr_uei <- sample(ueis, floor(.7 * length(ueis)))
 tr <- pairs[uei %in% tr_uei]; te <- pairs[!uei %in% tr_uei]
 pos <- tr[match_yn == 1]; neg <- tr[match_yn == 0][sample(.N, 15 * nrow(pos))]
@@ -171,6 +175,7 @@ data — rather than setting `0.6·name + 0.4·geo` by hand — is the
 improvement, and it concentrates exactly on the difficult residual.
 
 ``` r
+
 m <- glm(match_yn ~ name_sim + name_exact + geo_stnum + geo_zip5 + geo_state +
          street_sim + city_sim, family = binomial, data = rbind(pos, neg))
 sort(round(coef(m), 2))

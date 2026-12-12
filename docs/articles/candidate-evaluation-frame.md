@@ -29,6 +29,13 @@ side a field describes (source vs. reference), and a **`SAM_` / `BMF_`
 prefix** marks a field *imported* from that dataset rather than
 *derived* by npmatch.
 
+The `_uss` / `_bmf` and `SAM_` / `BMF_` names come from the deployment
+npmatch ships wired for — federal registrants against the IRS Business
+Master File. Read them as *source* and *reference*: the derived fields
+and the layout are the same whatever the two datasets are, and
+[`np_route()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_route.md)
+takes the context frames to import as arguments.
+
 ## Field dictionary
 
 ### 1 · Match strength & outcome
@@ -165,6 +172,7 @@ aren’t double-counted, and a wrong *city* can’t drag down a
 | granularity | weight |
 |:------------|-------:|
 | zip9        |   1.00 |
+| unit        |   0.97 |
 | street      |   0.95 |
 | zip5        |   0.90 |
 | pobox       |   0.90 |

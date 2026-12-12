@@ -43,7 +43,7 @@ np_augment_geo(data, crosswalk, by = "zip5", cols = NULL)
 
 The crosswalk must have a `zip5` (or `by`) key column; all other columns
 are added to `data`. Join first on the record's own `zip5` from
-[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md).
+[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html).
 
 ## Examples
 

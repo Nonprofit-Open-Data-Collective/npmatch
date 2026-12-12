@@ -6,13 +6,15 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>npmatch: A Reviewer’s Guide • npmatch</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Source_Sans_3-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/Zilla_Slab-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="reviewer-guide_files/libs/quarto-html/popper.min.js"></script><script src="reviewer-guide_files/libs/quarto-html/tippy.umd.min.js"></script><link href="reviewer-guide_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="reviewer-guide_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link rel="stylesheet" href="clean.css">
 <script src="reviewer-guide_files/libs/quarto-diagram/mermaid.min.js"></script><script src="reviewer-guide_files/libs/quarto-diagram/mermaid-init.js"></script><link href="reviewer-guide_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="npmatch: A Reviewer’s Guide">
 </head>
@@ -20,11 +22,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">npmatch</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,23 +36,33 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/workflow.html">Workflow</a></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/workflow.html">npmatch: Workflow &amp; Project Structure</a></li>
-    <li><a class="dropdown-item" href="../articles/reviewer-guide.html">npmatch: A Reviewer's Guide</a></li>
-    <li><a class="dropdown-item" href="../articles/training-dataset.html">npmatch: The Training &amp; Evaluation Dataset</a></li>
-    <li><a class="dropdown-item" href="../articles/building-a-classifier.html">npmatch: Building a Stage-1 Match Classifier</a></li>
-    <li><a class="dropdown-item" href="../articles/candidate-evaluation-frame.html">The Candidate Evaluation Frame — Fields &amp; Methods</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
+<li><a class="dropdown-item" href="../articles/workflow.html">Workflow &amp; project structure</a></li>
+    <li><a class="dropdown-item" href="../articles/reviewer-guide.html">A reviewer's guide</a></li>
+    <li><a class="dropdown-item" href="../articles/training-dataset.html">The training &amp; evaluation dataset</a></li>
+    <li><a class="dropdown-item" href="../articles/building-a-classifier.html">Building a stage-1 match classifier</a></li>
+    <li><a class="dropdown-item" href="../articles/candidate-evaluation-frame.html">The candidate evaluation frame</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">All articles</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/Nonprofit-Open-Data-Collective/npmatch/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -78,19 +90,21 @@
     <p><em>A plain-language overview of how the nonprofit crosswalk is built, what the package decides on its own, and where a human — or an LLM standing in for one — comes in.</em></p>
 <section class="level2"><h2 id="what-the-package-does">1. What the package does<a class="anchor" aria-label="anchor" href="#what-the-package-does"></a>
 </h2>
-<p><strong>npmatch</strong> links organizations from one list (here, federal award and registration records keyed by a <strong>UEI</strong>) to the IRS <strong>Business Master File</strong> of nonprofits (keyed by an <strong>EIN</strong>). It does three things:</p>
+<p><strong>npmatch</strong> links organizations from one list to a reference database when the two share no identifier. It does three things:</p>
 <ol type="1">
 <li>
 <strong>Normalizes</strong> both sides so they can be compared fairly.</li>
 <li>
 <strong>Runs a multi-tier matching strategy</strong> — strict first, then progressively looser — scoring how well each candidate agrees on name and address.</li>
 <li>
-<strong>Returns a scored, labeled candidate dataset</strong> — for every source organization: the candidate EIN(s) it weighed, a 0–1 match score, and a <strong>decision label: YES, MAYBE, or NO</strong>.</li>
+<strong>Returns a scored, labeled candidate dataset</strong> — for every source organization: the candidate record(s) it weighed, a 0–1 match score, and a <strong>decision label: YES, MAYBE, or NO</strong>.</li>
 </ol>
 <p>The output is not just “the answer.” It is an auditable table showing <em>which candidates were considered and why one was chosen</em> — the raw material for the review stage.</p>
+<p>Throughout this guide the example is the deployment npmatch ships wired for: federal award and registration records keyed by a <strong>UEI</strong>, matched to the IRS <strong>Business Master File</strong> of nonprofits keyed by an <strong>EIN</strong>. Nothing in the decision logic is specific to those two files — the same package runs over any source list and any reference, and the reference itself usually comes from <a href="https://nonprofit-open-data-collective.github.io/matchdb/" class="external-link">matchdb</a>, which enumerates every name an EIN has been recorded under rather than only its legal one.</p>
 </section><section class="level2"><h2 id="how-names-and-addresses-are-normalized">2. How names and addresses are normalized<a class="anchor" aria-label="anchor" href="#how-names-and-addresses-are-normalized"></a>
 </h2>
-<p>Before anything can be compared, “The Smith Family Foundation, Inc.” and “Smith Family Fdn” have to be made to look alike. npmatch cleans each name to a <strong>match key</strong>, then splits it into <strong>tokens</strong> (the words the matcher actually compares). Legal suffixes (Inc, Foundation), a leading “The”, and punctuation are dropped; abbreviations are standardized (St → Saint, &amp; → and, Ctr → Center).</p>
+<p>Before anything can be compared, “The Smith Family Foundation, Inc.” and “Smith Family Fdn” have to be made to look alike. This step is <a href="https://nonprofit-open-data-collective.github.io/npnormalize/" class="external-link">npnormalize</a>’s job — a separate package, so that the reference’s stored keys and the query’s run-time keys are built by exactly the same code, with a signature that makes a mismatch an error rather than a silent loss of matches. npmatch re-exports it, so <code><a href="https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html" class="external-link">np_normalize()</a></code> works as it always has.</p>
+<p>It cleans each name to a <strong>match key</strong>, then splits it into <strong>tokens</strong> (the words the matcher actually compares). Legal suffixes (Inc, Foundation), a leading “The”, and punctuation are dropped; abbreviations are standardized (St → Saint, &amp; → and, Ctr → Center).</p>
 <p>Punctuation <em>inside</em> a word is deleted rather than turned into a space, which is why “Y.W.C.A.” collapses to the single token <code>YWCA</code> and “Mary’s” to <code>MARYS</code>. This matches how the IRS file itself stores names — it holds <code>ST LUKES</code>, not <code>ST LUKE S</code> — so a possessive or an initialism can still clear an exact-name match. A period that already separates words (“St. Mary’s”) keeps its break.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -143,11 +157,11 @@
 <div class="kable-table">
 <table class="table caption-top">
 <colgroup>
-<col style="width: 44%">
-<col style="width: 18%">
-<col style="width: 13%">
+<col style="width: 45%">
+<col style="width: 19%">
+<col style="width: 11%">
 <col style="width: 8%">
-<col style="width: 14%">
+<col style="width: 15%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">Original address</th>
@@ -160,7 +174,7 @@
 <tr class="odd">
 <td style="text-align: left;">123 North Main Street, Suite 400</td>
 <td style="text-align: left;">123 N MAIN ST</td>
-<td style="text-align: left;">SUITE 400</td>
+<td style="text-align: left;">STE 400</td>
 <td style="text-align: left;">63101</td>
 <td style="text-align: left;">631</td>
 </tr>
@@ -856,7 +870,70 @@ Figure 1
 
 
 
+  <script type="module">
+  const blocks = document.querySelectorAll("pre.mermaid:not(.mermaid-js)");
+  if (blocks.length) {
+    const { default: mermaid } =
+      await import("https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs");
 
+    const PALETTE = {
+      own: ["--tc-accent-wash", "--tc-accent",     "--tc-ink"],
+      dep: ["--tc-surface",     "--tc-rule-strong", "--tc-ink"],
+      io:  ["--tc-ground",      "--tc-ink-mid",     "--tc-ink"]
+    };
+    const FALLBACK = {
+      own: ["#fbf0e7", "#bd5416", "#1f2429"],
+      dep: ["#f3f4f6", "#c3c8cf", "#1f2429"],
+      io:  ["#ffffff", "#4d565f", "#1f2429"]
+    };
 
-  </body>
+    const sources = new Map();
+    blocks.forEach(function (pre) {
+      const code = pre.querySelector("code");
+      sources.set(pre, code ? code.textContent : pre.textContent);
+    });
+
+    const draw = async function () {
+      const css = getComputedStyle(document.documentElement);
+      const token = function (name, fallback) {
+        return css.getPropertyValue(name).trim() || fallback;
+      };
+      const repaint = function (src) {
+        return src.replace(/^([ \t]*)classDef[ \t]+(\w+)[ \t]+[^;\n]*;?[ \t]*$/gm,
+          function (line, indent, name) {
+            const t = PALETTE[name], f = FALLBACK[name];
+            if (!t) { return line; }
+            return indent + "classDef " + name
+              + " fill:" + token(t[0], f[0])
+              + ",stroke:" + token(t[1], f[1])
+              + ",color:" + token(t[2], f[2]) + ";";
+          });
+      };
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "loose",
+        theme: "base",
+        themeVariables: {
+          lineColor: token("--tc-ink-mid", "#888888"),
+          textColor: token("--tc-ink", "#111111"),
+          primaryTextColor: token("--tc-ink", "#111111"),
+          edgeLabelBackground: token("--tc-ground", "#ffffff"),
+          fontFamily: "inherit"
+        }
+      });
+      blocks.forEach(function (pre) {
+        pre.removeAttribute("data-processed");
+        pre.textContent = repaint(sources.get(pre));
+      });
+      await mermaid.run({ nodes: blocks });
+    };
+
+    await draw();
+    new MutationObserver(draw).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-bs-theme"]
+    });
+  }
+</script>
+</body>
 </html>

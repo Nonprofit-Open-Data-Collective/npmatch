@@ -136,7 +136,7 @@ Presbyterian" case, `direction_conflict` the regional one,
 `number_conflict` the chapter/local one, and `affiliate_suffix` /
 `forprofit_form` the legal-form-and-affiliation one. Cite those.
 
-[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md)
+[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html)
 still emits `name_gen` / `name_gen_rank` (JR/SR only) and
 [`np_compare()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_compare.md)
 still carries them through as pair features, so they appear in the

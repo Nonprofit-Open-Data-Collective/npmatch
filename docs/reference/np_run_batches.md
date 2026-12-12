@@ -35,6 +35,7 @@ np_run_batches(
   review_tiers = "MAYBE",
   save_interim = NULL,
   threads = NULL,
+  addr_freq = NULL,
   verbose = TRUE
 )
 ```
@@ -50,10 +51,16 @@ np_run_batches(
 
 - reference:
 
-  The reference BMF: a raw data frame, an
+  The reference (the BMF, in the shipped deployment): a raw data frame,
+  an
   [`np_reference()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_reference.md),
-  or a pre-normalized reference (the latter two skip the corresponding
-  step).
+  a pre-normalized reference (the latter two skip the corresponding
+  step), or a matchdb reference from
+  [`matchdb::md_compile()`](https://nonprofit-open-data-collective.github.io/matchdb/reference/md_compile.html)
+  or
+  [`matchdb::md_reference()`](https://nonprofit-open-data-collective.github.io/matchdb/reference/md_publish.html),
+  whose precomputed tables are used as they are (see
+  [`np_cascade()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cascade.md)).
 
 - compute_size:
 
@@ -104,7 +111,9 @@ np_run_batches(
 - cache:
 
   Optional `.rds` path to cache/reuse the normalized reference and its
-  `name_freq`/`token_idf` tables and blocking `ref_index`.
+  `name_freq`/`token_idf` tables, blocking `ref_index` and `addr_freq`.
+  When the file exists it is used in place of `reference`. A cache
+  written before a table existed gains that table on its next use.
 
 - sam_context:
 
@@ -141,6 +150,15 @@ np_run_batches(
   exit; pass an integer to pin it, or `0` to leave the global setting
   untouched.
 
+- addr_freq:
+
+  Optional precomputed
+  [`np_addr_freq()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_addr_freq.html)
+  table, passed to every
+  [`np_cascade()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cascade.md)
+  call. Takes precedence over the one in a matchdb reference or the
+  cache; otherwise counted once over the whole reference.
+
 - verbose:
 
   Print progress. Default `TRUE`.
@@ -155,8 +173,8 @@ to `out_dir/run-summary.csv`.
 
 The reference is normalized once via
 [`np_reference()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_reference.md) +
-[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md)
+[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html)
 (or reused if already normalized). When `cache` is a path, the
-normalized reference and its `name_freq`/`token_idf` tables are saved
-there and reloaded on the next run, so a resumed or re-run job skips
-normalization entirely.
+normalized reference and its `name_freq`/`token_idf`, `ref_index` and
+`addr_freq` tables are saved there and reloaded on the next run, so a
+resumed or re-run job skips normalization entirely.

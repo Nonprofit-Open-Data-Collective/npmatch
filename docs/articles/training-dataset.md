@@ -118,7 +118,7 @@ So ~81% of SAM “nonprofit” registrations are matchable to the BMF; the
 ~19% remainder are correctly *not* matched — and a NO here can be a
 **true negative** (the record is not in fact a nonprofit), not a failed
 match. Two denominators therefore matter: **recall among the linkable
-_(81%\*\* ()95%), and** yield over the whole population\*\* (~77% of all
+~81%** (~95%), and **yield over the whole population** (~77% of all
 source orgs receive a correct link).
 
 ## 4. The dataset files
@@ -149,6 +149,7 @@ name distinctiveness **`name_freq`**, and the current blended
 **`score`**. It is exactly the input to the package’s model tools:
 
 ``` r
+
 library(npmatch)
 path  <- np_fetch(np_source_urls()$url[np_source_urls()$key == "training_pairs"])   # fetch-only (too large to bundle)
 pairs <- read.csv(path)
@@ -212,6 +213,7 @@ source org, its candidate BMF entities with fields and similarities, why
 it was flagged, and a JSON-output instruction:
 
 ``` r
+
 routing <- np_route(res, bmf = bmf_raw, sam = sam_raw)   # res = np_cascade() result
 prompts <- np_as_prompts(routing)                        # one prompt per review case
 
@@ -235,6 +237,7 @@ too large to bundle, so they are fetched from the shared data archive on
 demand.
 
 ``` r
+
 data("npmatch_eval")          # candidate-level evaluation frame + ground truth (2,763 x 150)
 data("npmatch_groundtruth")   # query-level labels (1,502 x 17)
 

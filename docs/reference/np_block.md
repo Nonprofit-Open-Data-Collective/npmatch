@@ -53,7 +53,7 @@ np_block(
 - stopwords:
 
   Tokens to drop (see
-  [`np_stopwords()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_stopwords.md)).
+  [`np_stopwords()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_stopwords.html)).
 
 - min_token_len:
 
@@ -118,7 +118,7 @@ and `.y` (reference row), class `np_blocks`.
   org in another state — the firm-vs-establishment case).
 
 Both frames must be normalized
-([`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md)).
+([`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html)).
 Combine passes by `rbind`-ing results and de-duplicating (see
 [`np_block_union()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_block_union.md)).
 

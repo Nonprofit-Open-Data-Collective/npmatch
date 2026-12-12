@@ -13,9 +13,54 @@
   * `np_normalize_signature()`.
 * **Nothing changes for callers.** npmatch re-exports those nine functions, so
   `npmatch::np_normalize()`, scripts, pfmatch and networked990 work as before.
-  `np_normalize_signature()` reports the same value, `v1-3e7b9f9d59bbb19e`, so
-  every stored artifact built under npmatch 0.1.1 stays valid. That includes
-  matchdb's database, bundles and tranches.
+* **The move itself kept every stored artifact valid**, because
+  `np_normalize_signature()` still reported `v1-3e7b9f9d59bbb19e` on both sides
+  of it — npmatch 0.1.1 and npnormalize 0.1.0 and 0.1.1.
+* **npnormalize has since moved the signature on purpose**, more than once.
+  0.1.2 made `BUILDING` a unit designator
+  ([npnormalize#7](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/7)),
+  and 0.1.3 made a line naming several units keep the most specific one and the
+  house number a whole token — `v1-592912060053c4c3` at that point. Stored
+  `street_unit`, `street_unit_id`, `street_num` and `street_name` values from
+  before that must be rebuilt —
+  matchdb's database, bundles and tranches included
+  ([matchdb#29](https://github.com/Nonprofit-Open-Data-Collective/matchdb/issues/29)).
+  npmatch carries a version floor on npnormalize, so an install cannot quietly
+  compute keys with an older normalizer than the one it is pinned to.
+* **The floor is `npnormalize (>= 0.1.8)`**, and the five releases it reaches
+  for have all landed on npnormalize's `main`. 0.1.4 added `street_has_box` —
+  whether a street *carries* a box component, which `is_po_box` cannot answer
+  because it is the gate that blanks the address key
+  ([npnormalize#9](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/9));
+  0.1.5 published one box vocabulary for the four packages that had each kept
+  their own, which also made a lettered box (`PO BOX A`) a box
+  ([npnormalize#12](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/12));
+  and 0.1.6 widened that vocabulary to the long-tail spellings (`PO BX`, `PB`,
+  `P BOX`, `POSTAL DRAWER`, `POSTAL OFC BOX`, `APDO`), made a *mail-only* line
+  blank the address key rather than key it — general delivery, military mail, a
+  bare drawer, none of which is a building two organizations share — and added
+  `mail_key`, the box plus its ZIP, which is the one co-location signal a
+  blanked box still carries
+  ([npnormalize#13](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/13));
+  and 0.1.7 made a hyphen inside a leading house number close up rather than
+  become a space, so the two filed spellings of one Queens or Hawaii address
+  reach one `street_key` and `street_num` stops truncating at the hyphen, and
+  folded eleven further spellings of `FOUNDATION` — three of them the word
+  broken across two tokens by a line break, which is why `np_name_rules()` now
+  returns a `split_words` table that a port must apply *before* `abbrev`
+  ([npnormalize#16](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/16),
+  [npnormalize#17](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/17));
+  and 0.1.8 took one case back out of that join, because measuring it against
+  matchdb's 22,026,817-row address table before adopting it showed `1002-E
+  SENECA ST` — 1002 East Seneca — keyed as `1002E SENECA ST`, a house number
+  that does not exist, apart from the spelling of that door filed with a space.
+  A lone `N`, `S`, `E` or `W` is now a direction rather than part of the
+  number; `123-A MAIN ST` still joins.
+  Each move changed the signature, so `tests/testthat/test-signature.R` now
+  pins `v1-5e901add4a04a5d6`, read off npnormalize's merged `main` rather than
+  off a value copied out of a branch; the registry comment beside it keeps
+  every earlier value as part of the record. Stored keys and the statistics
+  built on them need rebuilding once more, matchdb's published data included.
 * **Why.** Both sides of a match depend on the normalizer: matchdb stores its
   keys, and npmatch computes them for each query. With the normalizer in its own
   package, matchdb no longer needs npmatch, and npmatch can depend on matchdb in
@@ -30,6 +75,175 @@
     `np_tokenize()`, `np_doc_freq()`, `np_addr_key()` and `np_state_abb()`.
 * **Dependencies:** stringi is no longer imported (only the normalizer used it);
   npnormalize is, from GitHub (`Remotes:`).
+* **`street_has_box` is read by nothing, on purpose.** npnormalize 0.1.4 names
+  npmatch as the column's intended consumer, and the measurement says npmatch
+  has no use for it: on the 304,274-pair labeled benchmark, `street_has_box`
+  disagreeing across a pair while `geo_stnum == 1` selects 29 pairs, and they
+  are exactly the 29 that `is_po_box` — which npmatch already reads, as
+  `geo_pobox` — already selects. All 29 fail `.np_hier_score()`'s
+  `street_sim >= 0.9` floor, so `street_hit` cannot fire on one. The reason is
+  that the same release anchored `.np_parse_street()`'s gate, so a street that
+  merely *carries* a box keeps its house number: across the 3,687,435-row
+  unified BMF, `street_num` holds a box number on **0** rows where `is_po_box`
+  is `FALSE`. (Measured under both 0.1.4 and the 0.1.5 that landed during the
+  work, which only narrows the slice where the two columns differ, from 11,982
+  rows to 10,984.) A veto on a disagreeing flag would also be wrong, not idle —
+  it refuses `211 EMMET ST S PO BOX` against `211 EMMET ST S`, one building
+  whose house number is genuinely 211 on both sides. `tests/testthat/test-box-component.R`
+  pins all of that, including the must-still-match pair, so a regression in
+  npnormalize's parse fails npmatch's suite instead of passing quietly;
+  `dev/STREET-HAS-BOX.md` carries the full measurement and the two conditions
+  that would reopen it. Nothing in the compared field set, the scorer or the
+  veto rules changed, so `attr(pairs, "cmp_cols")` and stored models are
+  untouched.
+
+## Normalizer provenance names its release
+
+A signature is opaque on purpose, which makes a bare hash in a provenance file
+a record of the value and not of the release. npnormalize 0.1.9 added
+`np_signature_history()` to date one, and npmatch now uses it everywhere it
+reports a signature to a person.
+
+* **The floor moves to `npnormalize (>= 0.1.9)`.** 0.1.9 changed no rule — it
+  reports `v1-5e901add4a04a5d6` exactly as 0.1.8 did, so nothing cached needs
+  rebuilding and the pinned literal in `tests/testthat/test-signature.R` is
+  unchanged. The floor moves only because the new function is now called.
+* **`np_signature_stamp()` writes `00_bmf/SIGNATURE.txt`.** That file has been a
+  declared output of the `00_bmf` stage since 0.1.0 and nothing in the package
+  ever wrote it: it was created by hand, which is how both runs in `data-dev`
+  came to hold a bare `v1-421e1e2a6afb024e` — the last pre-split npmatch
+  signature — with no release and no date beside it. The stamp keeps the bare
+  fingerprint on line 1, so a reader comparing `readLines(f)[1]` to
+  `np_normalize_signature()` works against the old hand-written files too, and
+  adds the release, the installed npnormalize version and the time underneath
+  as comments. Pass `signature` to record an older bundle's real provenance
+  rather than overwriting it with today's value.
+* **A refused matchdb reference dates both sides.** `np_cascade()` already
+  refused a reference built by another normalizer; the message now reads
+  `v1-421e1e2a6afb024e (npmatch 0.0.0.9000)` rather than the hash alone, so
+  which way the drift runs is legible without looking a value up. An
+  unrecognized signature is reported as unrecognized, which is a different
+  answer from a recognized one whose version was never written down.
+* **One documented check was wrong.** `README-00_bmf.md` told the reader to run
+  `np_normalize_signature(readRDS(<bundle>)$reference)`. The signature
+  fingerprints the normalization *rules*, not the data — the function's only
+  argument is `detail` — so that call could never have done what the template
+  said. It now compares the installed signature to the file's first line.
+
+## matchdb references and precomputed address counts
+
+* **`np_cascade()` and `np_run_batches()` take a matchdb reference directly.**
+  Pass the object `matchdb::md_compile()` or `matchdb::md_reference()` returns
+  as `reference`, and npmatch uses its frame plus whichever of `name_freq`,
+  `token_idf`, `ref_index` and `addr_freq` it carries, instead of recomputing
+  them. Explicit arguments still take precedence. A reference whose normalizer
+  signature differs from the installed one is refused. npmatch recognises the
+  object by its shape, so matchdb is not a dependency, not even a suggested one.
+* **Both take an `addr_freq` argument**, a precomputed `np_addr_freq()` table.
+  `np_cascade()` used to recount it on every call, over whatever reference it
+  was given. Pass one counted over the full reference when matching against
+  part of it, so crowded addresses are not under-counted. matchdb's bundles
+  ship one counted over exactly the bundle's rows.
+* `np_run_batches()` counts addresses once for the whole run and keeps the
+  table in its `cache =` file. A cache written before this version gains it
+  on first use, as an older cache already gained `ref_index`.
+
+## The suite a reviewer is shown
+
+* A bare `#` now agrees with `PMB` in `geo_unit_same_kind`, as well as with
+  the room-level designators. Since npnormalize 0.1.3 a line naming several
+  units keeps the most specific, so a mail store's `STE 204 # 22915` keeps the
+  customer's box as `# 22915`; against a record written `PMB 22915`, the
+  reviewer was told "not the same kind of unit" about one mailbox. `#` is
+  either a door or a box, so it agrees with both, while `PMB 136` against
+  `STE 136` and `FL 2` against `STE 2` still do not. No score moves.
+
+* A reviewer is no longer told that a floor is the same suite as a suite
+  ([#23](https://github.com/Nonprofit-Open-Data-Collective/npmatch/issues/23),
+  reported from pfmatch via
+  [npnormalize#7](https://github.com/Nonprofit-Open-Data-Collective/npnormalize/issues/7)).
+  `geo_unit` compares npnormalize's `street_unit_id`, which drops the
+  designator — that is what makes `STE 320` and `# 320` agree, one office
+  written two ways, and it is right. The same drop made `FL 2` agree with
+  `STE 2`, and `PMB 136` with `STE 136`:
+
+  | query | reference | `geo_unit` | prompt, before | prompt, now |
+  |---|---|---|---|---|
+  | `FL 2` | `STE 2` | `1` | same suite | not the same kind of unit |
+  | `PMB 136` | `STE 136` | `1` | same suite | not the same kind of unit |
+  | `STE 320` | `# 320` | `1` | same suite | same suite |
+
+  `np_compare()` now also returns `geo_unit_same_kind` — `1` both sides name
+  the same kind of place, `0` they do not, `NA` either side names no unit —
+  and `np_as_prompt()` requires it before it says the suites are the same. The
+  room-level designators (`STE` `APT` `UNIT` `RM` `SPC` `TRLR` `LOT` `#`) are
+  one kind; a floor, a mailbox, a department, a building and a basement are
+  each their own. A review frame saved before the column existed reads
+  correctly too, because the canonical values are in the frame.
+* **No score moves.** `np_score()` reads `geo_unit` and nothing else, so the
+  0.97 suite credit and its multi-tenant gate are exactly as they were; a test
+  asserts the scores are identical with the new column dropped. The grouping
+  deliberately stays in npmatch: which designators count as the same door is a
+  matching policy, while npnormalize's tables feed the normalizer signature
+  that stamps every published artifact.
+## Documentation reframed around the six tiers
+
+* **npmatch is documented as a tiered workflow, not as a SAM-to-BMF matcher.**
+  The README, the landing page, the package help and the articles now name the
+  six steps the package manages — alias enumeration (matchdb), input
+  standardization (npnormalize), data pre-prep (tokenization, inverse document
+  frequency, name and address frequency), candidate generation by blocking and
+  fuzzy comparison (reclin2), tiered adjudication, and packaging for human or
+  LLM review — and present federal registrants against the IRS Business Master
+  File as the deployment npmatch ships wired for rather than as what it is for.
+  `np_map_sam()` / `np_map_bmf()` and the SAM helpers are described as that
+  deployment's conveniences; pfmatch is named as another deployment.
+* **The README and landing page carry a dependency diagram** of npmatch,
+  npnormalize, matchdb and reclin2, with a table saying what each owns and why
+  it is separate. pkgdown now renders mermaid blocks on the home page.
+* **matchdb is documented as the default reference path.** The quick start
+  downloads a published bundle and passes it straight to the cascade; building a
+  reference from raw NCCS files is kept as the path for a vintage, slice or
+  schema matchdb does not publish. The Workflow article leads with it.
+* **The README no longer restates npnormalize's rules.** The subroutine-level
+  walkthrough of the normalizer is replaced by the columns it produces and a
+  pointer to npnormalize's own reference, which is authoritative. The tier-3
+  corpus statistics get a section of their own, including the warning against
+  counting them over a slice.
+* **The prose quotes no normalizer signature.** The entry above names the values
+  deliberately, as the record of what moved, and `tests/testthat/test-signature.R`
+  pins the current one so an unintended move cannot pass unnoticed. Prose that
+  merely asserts a signature is unchanged goes stale instead, which is what had
+  happened here: the README and the Workflow article now say to read the value
+  from `np_normalize_signature()` and to record what a run reported.
+* The nine normalizer topics collapsed into one `reexports` page when the
+  normalizer moved, so `_pkgdown.yml` redirects their old URLs to it, and
+  `np_cluster_rollup()` / `np_pair_links()` are in the reference index for the
+  first time.
+* `dev/BENCHMARK-RANK-DEFICIENCY.md` records the long-standing
+  rank-deficient-fit warning in the `np_benchmark()` test — which fold
+  degenerates and why, that `np_train()`'s blanket `suppressWarnings()` is the
+  part worth fixing, and a plan. `dev/probe-rank-deficiency.R` reproduces it.
+* **A model that drops a feature now says so, once, by name.** That plan is
+  implemented. `np_train()` keeps suppressing `glm()`'s expected fit-time noise
+  ("fitted probabilities numerically 0 or 1") but inspects the fit: it records
+  `rank`, `n_terms` and `aliased` on the `np_model`, shows them in `print()`,
+  and warns once naming the dropped terms. The warning carries the condition
+  class `np_rank_deficient`, so a caller that expects it can muffle precisely
+  it. `predict.np_model()` no longer repeats `predict.lm()`'s anonymous
+  per-prediction version of the same message, but still passes every other
+  warning through. `np_benchmark()` muffles the per-fold case — a thin fold is
+  what cross-validating a small set means — and reports it in the result
+  instead, as the `rank_deficient_folds` column plus a `rank_deficient`
+  attribute naming the terms each fold dropped. The suite no longer carries a
+  warning.
+* **The aliasing is not only a fixture artifact.** Fitting on the real
+  `training_pairs` projection (304,274 rows) drops three terms: `geo_zip9` and
+  `geo_pobox` are constant across every row, and `geo_zip5` is perfectly
+  correlated with `zip_sim`. That is the exported training projection rather
+  than `attr(pairs, "cmp_cols")`, so it is not a defect in the compared-field
+  set — but anyone fitting on that file gets terms dropped, which is exactly
+  what the new warning is for.
 
 # npmatch 0.1.1
 

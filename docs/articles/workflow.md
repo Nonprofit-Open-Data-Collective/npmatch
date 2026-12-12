@@ -7,6 +7,16 @@ Guide](https://nonprofit-open-data-collective.github.io/npmatch/articles/reviewe
 that article explains what the matcher decides, this one explains where
 everything lives and which function to call next.*
 
+npmatch is a workflow rather than a single matching algorithm: it
+manages alias enumeration (matchdb), input standardization
+(npnormalize), corpus pre-prep, candidate generation (blocking plus
+reclin2), tiered adjudication, and packaging the residual for review.
+Those steps are generic. The run below is the deployment npmatch ships
+wired for — federal registrants keyed by `uei` against the IRS Business
+Master File keyed by `ein` — and the file names say `sam` and `bmf`
+because of it. Swap the schema maps and the same six stages run against
+any source list and any reference.
+
 ## 1. The workflow at a glance
 
 A run is **one directory**, scaffolded up front and filled in as you go.
@@ -16,6 +26,7 @@ ending in a crosswalk.
 ### 1.1 One directory per run
 
 ``` r
+
 run <- file.path(tempdir(), "2026MAY")
 np_project_init(run, run_id = "2026MAY", quiet = TRUE, use = TRUE)
 ```
@@ -148,9 +159,36 @@ can be skipped without the rollup noticing. See [§4](#sec-schema).
 
 ## 2. Building the data assets
 
-Before any of that runs, the reference data has to exist. npmatch keeps
-data out of the package, in **two separate places** that are easy to
-confuse:
+Before any of that runs, the reference data has to exist. There are two
+ways to get it, and the first one is much shorter.
+
+**Download a published reference from matchdb.** matchdb holds every
+name and address the IRS and 990 filers have recorded for each EIN, and
+compiles them into a reference frame with the corpus statistics already
+computed. It is the default path, and it covers alias enumeration — the
+names an organization is *known by*, which are routinely not the legal
+name a BMF extract carries:
+
+``` r
+
+b <- matchdb::md_reference("active-observed", fetch = "missing")   # ~260 MB, once
+np_stage1_run(reference = b, compute_size = 2500, review_size = 250, k = 3)
+```
+
+Passing the matchdb object straight through hands npmatch the frame plus
+whichever of `name_freq`, `token_idf`, `ref_index` and `addr_freq` it
+carries, so none of them is recomputed. A bundle stamped with a
+different normalizer signature than the installed npnormalize is refused
+rather than matched against — see [Reference drift is a stop
+condition](#reference-drift-is-a-stop-condition).
+
+**Or build one from raw files**, which is what the rest of this section
+describes: a BMF extract from the NCCS catalog, normalized once and
+cached. Do this when you need a vintage, a slice or a schema matchdb
+does not publish.
+
+Either way, npmatch keeps data out of the package, in **two separate
+places** that are easy to confuse:
 
 |  | shared asset store | run project |
 |----|----|----|
@@ -167,6 +205,7 @@ point a run at it.
 ### 2.1 Create the store
 
 ``` r
+
 np_data_init()          # creates raw/ normalized/ results/ + MANIFEST.csv
 np_data_root()          # where it landed
 ```
@@ -185,6 +224,7 @@ asset recording where it came from, when it was fetched, its MD5 and its
 row count. Record every input as you fetch it.
 
 ``` r
+
 np_fetch_bmf("unified", dest = np_data_path("raw", create = TRUE))
 np_manifest_add("bmf-unified-2026-01", tier = "raw",
                 source = "NCCS BMF catalog",
@@ -198,16 +238,35 @@ The store’s location resolves from `getOption("npmatch.data")`, then the
 ### 2.2 What normalization actually does
 
 The expensive asset in `normalized/` is the reference put through
-[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize.md).
+[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html).
 This is where most of the matching leverage comes from: the scorer only
 sees fields this step produced, so anything not fixed here has to be
 recovered later by a human or an LLM.
 
+[`np_normalize()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html)
+is
+[npnormalize](https://nonprofit-open-data-collective.github.io/npnormalize/)’s,
+re-exported by npmatch unchanged. It lives in its own package because
+both sides of a match must be normalized by the same code: npmatch
+normalizes each query at run time, matchdb stores the same keys for
+every EIN it holds, and pfmatch normalizes grant recipients. One copy of
+the rules, one signature, and a mismatch is an error instead of a silent
+loss of matches. npnormalize’s reference is authoritative on the rules;
+what follows is what they mean for a run.
+
 **Cleaned onto a common form** — the goal is parity with the BMF’s own
 `org_name_join` field, so both sides are damaged identically:
 
-- uppercased and de-accented (`Latin-ASCII`), so `Muñoz` and `Munoz`
-  agree
+- de-accented (`Latin-ASCII`) and then uppercased, so `Muñoz` and
+  `Munoz` agree
+- **letters with no accent to drop folded to their ASCII spelling** —
+  `ß` → `SS`, `Ø` → `O`, `Ł` → `L`, `Đ` → `D`, `Æ` → `AE`, `Œ` → `OE`,
+  `Þ` → `TH`. De-accenting cannot reach these, and an unmapped letter is
+  replaced by a space, which splits the word it sits in (`Straße Fund` →
+  `STRA E FUND`). This is the same list matchdb’s `md_light_key()`
+  folds, so the cached reference key and the run-time query key agree
+  character for character; `np_name_rules()$special_letters` returns it
+  for a port to another engine
 - `&` expanded to `AND`
 - **apostrophes deleted, not spaced.** The BMF holds
   `ST LUKES HOSPITAL`, having stripped the apostrophe by deletion.
@@ -229,6 +288,12 @@ recovered later by a human or an LLM.
   organizations
 - street types USPS-standardized (`STREET` → `ST`, `AVENUE` → `AVE`,
   `NORTH` → `N`)
+- **the suite / floor / unit split off** into `street_unit` (“STE 320”)
+  and `street_unit_id` (“320”), read from the street line or from a
+  second address line, and removed from `street_key` so street
+  similarity is suite-blind. The designator is spelling, not
+  information: `STE 320`, `Suite 320` and `# 320` are one office, while
+  320 and 380 are simply different offices and never partially similar
 - full state names mapped to two-letter codes; ZIP leading zeros
   restored
 
@@ -255,14 +320,34 @@ recovered later by a human or an LLM.
 **Corpus statistics** built alongside, because distinctiveness is a
 property of the reference, not of a pair:
 
-- [`np_name_freq()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_name_freq.md)
+- [`np_name_freq()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_name_freq.html)
   — how many reference records share each exact `name_key`. An exact
   match to a name held by one organization is trustworthy without any
   address corroboration; an exact match to `FIRST BAPTIST CHURCH` is
   not.
-- [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_token_idf.md)
+- [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_token_idf.html)
   — per-token `log(N / df)`. Rare tokens are what the name-token
   blocking leverages; corpus-common tokens are not.
+- [`np_addr_freq()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_addr_freq.html)
+  — how many records share an address and an address + suite, how many
+  distinct suites an address carries, and what kind of place it is:
+  `federated` (thousands of chapters filing from one national office,
+  where the address matches every chapter equally and is therefore
+  anti-evidence), `sponsor` (a fiscal sponsor or registered agent, where
+  it is noise), `multi_tenant` (where a matching suite is real
+  evidence).
+- [`np_ref_index()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_ref_index.md)
+  — the tokenized reference, built once rather than per blocking pass.
+
+**Count them over the whole reference, not over a slice.** A table built
+from a state partition or a shard under-reports every shared address and
+every common name, and the scores shift with no error — the quiet kind
+of failure. Pass the full-reference tables through
+`np_cascade(..., name_freq =, token_idf =, ref_index =, addr_freq =)`
+when matching against part of a reference.
+[`np_run_batches()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_run_batches.md)
+counts them once per run and keeps them in its `cache =` file, and a
+matchdb reference arrives with them already computed.
 
 One caveat when reading the data dictionary: `name_gen` /
 `name_gen_rank` (a `JR`/`SR` person-name generation marker) are
@@ -293,6 +378,7 @@ genuinely per-run, so that one does live inside the project:
         └── logs/
 
 ``` r
+
 np_project_init("runs/2026MAY", run_id = "2026MAY",
                 bmf = np_data_path("normalized", "bmf-unified-2026-01.rds"))
 
@@ -312,12 +398,22 @@ the file every later stage reads.
 
 A normalized bundle is only valid for the normalization code that
 produced it.
-[`np_normalize_signature()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_normalize_signature.md)
-hashes that code path, and the run stores the hash it saw in
-`00_bmf/SIGNATURE.txt`. If the signature stops matching the cached
-bundle, the cache has drifted from the current rules — everything in
-[§2.2](#sec-normalize) may have changed underneath it. Rebuild before
-matching, or the run is not reproducible. Stop; do not work around it.
+[`np_normalize_signature()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize_signature.html)
+— npnormalize’s, re-exported — hashes that code path, and the run stores
+the hash it saw in `00_bmf/SIGNATURE.txt`. If the signature stops
+matching the cached bundle, the cache has drifted from the current rules
+— everything in [§2.2](#sec-normalize) may have changed underneath it.
+Rebuild before matching, or the run is not reproducible. Stop; do not
+work around it.
+
+A **matchdb reference enforces this for you**: it carries the signature
+it was compiled under, and
+[`np_cascade()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cascade.md)
+refuses it outright when that differs from the installed npnormalize’s
+rather than matching against keys it cannot reproduce. Recompile the
+bundle, or install the npnormalize it was built with. Record the
+signature your run reported; never copy one out of documentation,
+because it moves whenever the rules do.
 
 ## 3. Inside a run project
 
@@ -325,6 +421,7 @@ Every stage folder repeats the same three subdirectories, and the
 distinction between them is the one operational rule worth memorizing:
 
 ``` r
+
 list.files(file.path(run, "01_stage1"), recursive = TRUE, include.dirs = TRUE)
 ```
 
@@ -348,6 +445,7 @@ takes a stage name — canonical (`"01_stage1"`), short alias (`"stage1"`,
 so paths never have to be assembled by hand.
 
 ``` r
+
 old <- options(npmatch.project = "runs/2026MAY")
 
 np_project_path("stage1", "stage1_yes.csv")
@@ -356,18 +454,21 @@ np_project_path("stage1", "stage1_yes.csv")
     #> [1] "runs/2026MAY/01_stage1/stage1_yes.csv"
 
 ``` r
+
 np_project_path("final",  "crosswalk.csv")
 ```
 
     #> [1] "runs/2026MAY/04_final/crosswalk.csv"
 
 ``` r
+
 np_project_path("03_stage3", "batches/packets")
 ```
 
     #> [1] "runs/2026MAY/03_stage3/batches/packets"
 
 ``` r
+
 options(old)
 ```
 
@@ -382,6 +483,7 @@ Every `stage*_yes` / `stage*_maybe` / `stage*_no` file carries the same
 columns, in the same order, with **exactly one row per source id**:
 
 ``` r
+
 np_stage_schema()
 ```
 
@@ -424,8 +526,14 @@ table joined by `uei`**:
     └── logs/                      *  run-<timestamp>.log · .err · progress.log
 
 ``` r
+
 np_stage1_run(reference = bmf, compute_size = 2500, review_size = 250, k = 3)
 ```
+
+`reference` takes a raw frame, a normalized one, or a matchdb reference
+— `matchdb::md_reference("active-observed")` — in which case its
+precomputed `name_freq`, `token_idf`, `ref_index` and `addr_freq` are
+used as they are and the normalization step is skipped entirely.
 
 ### What happens to a candidate pair
 
@@ -525,6 +633,7 @@ before moving on.
 Two calls, with an adjudicator in the middle:
 
 ``` r
+
 np_stage2_run(shard_size = 250)   # 1st call: writes batches/slim/*.csv, stops
 # ... point an agent at 02_stage2/PROMPT.md; it writes one
 # ... decision-<shard>.csv per shard into 02_stage2/batches/decisions/
@@ -538,6 +647,7 @@ Here is a real MAYBE from the shipped benchmark — the SAM registrant
 stage 1 surfaced for it:
 
 ``` r
+
 ex <- npmatch_eval[npmatch_eval$uei == "C5DVNAHN8F94", ]
 rownames(ex) <- NULL
 
@@ -557,6 +667,7 @@ address in Columbia. The margin between first and second place is
 **0.00**:
 
 ``` r
+
 ex$decision_reason[1]
 ```
 
@@ -617,6 +728,7 @@ and stage 2; pass `sources = "stage1_no"` to research only what the
 matcher rejected outright.
 
 ``` r
+
 np_stage3_run(source_data = sam_query, bmf_index = bmf[, c("ein", "name")])
 # ... agent follows 03_stage3/PROMPT.md, writing run-<NNNN>.tsv into batches/out/
 np_stage3_run()
@@ -647,6 +759,7 @@ match.
     └── logs/
 
 ``` r
+
 np_final_run()
 ```
 
@@ -662,6 +775,7 @@ number that says which to work on.
 ## 9. Knowing where you are
 
 ``` r
+
 s <- np_project_status(run, write = TRUE, quiet = TRUE)
 attr(s, "stages")[, c("stage", "title", "status", "present", "expected")]
 ```
@@ -686,6 +800,7 @@ A stage is `complete` when every expected output is present, `partial`
 when some are, and `not run` when none are.
 
 ``` r
+
 head(s[, c("stage", "file", "exists")], 8)
 ```
 
@@ -721,6 +836,7 @@ scaffolded project repeats them for an agent driving the run.
 ## 11. The whole run
 
 ``` r
+
 library(npmatch)
 
 # once per machine
@@ -752,6 +868,7 @@ are genuinely new or still unmatched — the only ones worth paying to
 match again.
 
 ``` r
+
 fresh <- np_prepare_sam("path/to/SAM_PUBLIC_MONTHLY_2026_AUG.dat")
 todo  <- np_diff_unmatched(fresh, crosswalk = "runs/2026MAY/04_final/crosswalk.csv")
 

@@ -33,15 +33,28 @@ np_cascade(
   reference_map = np_map_bmf(),
   name_freq = NULL,
   token_idf = NULL,
-  ref_index = NULL
+  ref_index = NULL,
+  addr_freq = NULL
 )
 ```
 
 ## Arguments
 
-- query, reference:
+- query:
 
-  Raw data frames or `np_query`/`np_reference`.
+  Raw data frame or `np_query`.
+
+- reference:
+
+  Raw data frame, `np_reference`, or a matchdb reference: the list that
+  [`matchdb::md_compile()`](https://nonprofit-open-data-collective.github.io/matchdb/reference/md_compile.html)
+  or
+  [`matchdb::md_reference()`](https://nonprofit-open-data-collective.github.io/matchdb/reference/md_publish.html)
+  returns. From a matchdb reference, npmatch takes the frame and
+  whichever of `name_freq`, `token_idf`, `ref_index` and `addr_freq` it
+  carries; arguments you pass explicitly take precedence. It is refused
+  if its normalizer signature differs from the installed one. matchdb
+  itself is not needed.
 
 - config:
 
@@ -70,9 +83,9 @@ np_cascade(
 - name_freq, token_idf:
 
   Optional pre-computed reference tables from
-  [`np_name_freq()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_name_freq.md)
+  [`np_name_freq()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_name_freq.html)
   /
-  [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_token_idf.md).
+  [`np_token_idf()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_token_idf.html).
   Supply them (together with an already-normalized `reference`) to reuse
   a one-time normalization across many calls — e.g. from a batched
   driver
@@ -88,6 +101,16 @@ np_cascade(
   [`np_run_batches()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_run_batches.md),
   every batch), so a large reference is tokenized once rather than per
   pass.
+
+- addr_freq:
+
+  Optional precomputed
+  [`np_addr_freq()`](https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_addr_freq.html)
+  table: how many reference records share each address and suite, and
+  what kind of place each shared address is. Counted over the whole
+  reference when `NULL`. Pass one counted over the full reference when
+  `reference` is only part of it (one state, say), so crowded addresses
+  are not under-counted.
 
 ## Value
 

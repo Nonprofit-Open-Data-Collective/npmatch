@@ -51,10 +51,11 @@ np_score(
 
 - `"hier"` — name similarity plus a *hierarchical* geo sub-score that
   takes the strongest confirmed location granularity (ZIP+4 \> street \>
-  ZIP5 \> PO boxZIP3 \> city \> state) via a max, not a sum. Correlated
-  address fields arenot double-counted, and a wrong city cannot pull
-  down a ZIP-confirmed match.Degrades gracefully as geo fields go
-  missing. See np_default_geo_weights().
+  ZIP5 \> PO box \> ZIP3 \> city \> state) via a `max`, not a sum.
+  Correlated address fields are not double-counted, and a wrong city
+  cannot pull down a ZIP-confirmed match. Degrades gracefully as geo
+  fields go missing. See
+  [`np_default_geo_weights()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_default_geo_weights.md).
 
 - `"em"` — unsupervised Fellegi-Sunter weights via
   [`reclin2::problink_em()`](https://rdrr.io/pkg/reclin2/man/problink_em.html);

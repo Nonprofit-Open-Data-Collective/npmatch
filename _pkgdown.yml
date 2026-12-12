@@ -1,20 +1,140 @@
 url: https://nonprofit-open-data-collective.github.io/npmatch/
 
+destination: docs
+
+# Shared NODC site style (navbar, fonts, light/dark switch, search, GitHub).
+# Don't add bootstrap/bslib settings here: they override the template.
 template:
-  bootstrap: 5
-  bslib:
-    primary: "#B22222"        # firebrick, matching the guide accents
-    link-color: "#AF7817"
+  package: pkgstyle
+  includes:
+    # The README diagram only. GitHub renders ```mermaid fences natively;
+    # pkgdown emits them as <pre class="mermaid"><code>...</code></pre> and
+    # ships no renderer, so the landing page needs mermaid loaded here. Unwrap
+    # the <code> first: mermaid reads the element own text.
+    #
+    # Every selector excludes .mermaid-js, and the import is behind that
+    # guard. Quarto renders the vignette diagrams itself, with its own bundled
+    # mermaid, and marks those blocks `mermaid mermaid-js`. Unscoped, both
+    # renderers claim the same <pre>: this one wins the race and replaces the
+    # source with an <svg>, then quarto window-load handler re-renders what is
+    # left and dies with "No diagram type detected". The guard also keeps the
+    # ~1 MB CDN bundle off the hundred-odd pages that have no diagram at all.
+    #
+    # Colours come from pkgstyle's --tc-* tokens, because the template turns on
+    # pkgdown's light switch: it rewrites data-bs-theme on <html>, and a
+    # diagram drawn with baked light values is unreadable on the dark ground
+    # (#15181c). The observer redraws on each switch. Measured, not guessed:
+    #   * edge labels follow primaryTextColor, NOT textColor;
+    #   * lineColor must be --tc-ink-mid, since --tc-rule-strong is itself dark
+    #     in dark mode and the edges disappear;
+    #   * classDef colours cannot be CSS var() (mermaid's parser rejects "(-")
+    #     and cannot be overridden from a stylesheet, because mermaid emits
+    #     them inline with !important. So the classDef lines are rewritten from
+    #     the tokens before each render, and README.md keeps literal values as
+    #     the fallback and for GitHub's own mermaid.
+    after_body: >
+      <script type="module">
+        const blocks = document.querySelectorAll("pre.mermaid:not(.mermaid-js)");
+        if (blocks.length) {
+          const { default: mermaid } =
+            await import("https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs");
+      
+          const PALETTE = {
+            own: ["--tc-accent-wash", "--tc-accent",     "--tc-ink"],
+            dep: ["--tc-surface",     "--tc-rule-strong", "--tc-ink"],
+            io:  ["--tc-ground",      "--tc-ink-mid",     "--tc-ink"]
+          };
+          const FALLBACK = {
+            own: ["#fbf0e7", "#bd5416", "#1f2429"],
+            dep: ["#f3f4f6", "#c3c8cf", "#1f2429"],
+            io:  ["#ffffff", "#4d565f", "#1f2429"]
+          };
+      
+          const sources = new Map();
+          blocks.forEach(function (pre) {
+            const code = pre.querySelector("code");
+            sources.set(pre, code ? code.textContent : pre.textContent);
+          });
+      
+          const draw = async function () {
+            const css = getComputedStyle(document.documentElement);
+            const token = function (name, fallback) {
+              return css.getPropertyValue(name).trim() || fallback;
+            };
+            const repaint = function (src) {
+              return src.replace(/^([ \t]*)classDef[ \t]+(\w+)[ \t]+[^;\n]*;?[ \t]*$/gm,
+                function (line, indent, name) {
+                  const t = PALETTE[name], f = FALLBACK[name];
+                  if (!t) { return line; }
+                  return indent + "classDef " + name
+                    + " fill:" + token(t[0], f[0])
+                    + ",stroke:" + token(t[1], f[1])
+                    + ",color:" + token(t[2], f[2]) + ";";
+                });
+            };
+            mermaid.initialize({
+              startOnLoad: false,
+              securityLevel: "loose",
+              theme: "base",
+              themeVariables: {
+                lineColor: token("--tc-ink-mid", "#888888"),
+                textColor: token("--tc-ink", "#111111"),
+                primaryTextColor: token("--tc-ink", "#111111"),
+                edgeLabelBackground: token("--tc-ground", "#ffffff"),
+                fontFamily: "inherit"
+              }
+            });
+            blocks.forEach(function (pre) {
+              pre.removeAttribute("data-processed");
+              pre.textContent = repaint(sources.get(pre));
+            });
+            await mermaid.run({ nodes: blocks });
+          };
+      
+          await draw();
+          new MutationObserver(draw).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-bs-theme"]
+          });
+        }
+      </script>
+
+# The normalizer moved to npnormalize and is re-exported, so its nine topics
+# collapsed into one `reexports` page. Keep the old URLs working.
+redirects:
+  - ["reference/np_normalize.html", "reference/reexports.html"]
+  - ["reference/np_normalize_signature.html", "reference/reexports.html"]
+  - ["reference/np_name_core.html", "reference/reexports.html"]
+  - ["reference/np_name_placeholder.html", "reference/reexports.html"]
+  - ["reference/np_name_rules.html", "reference/reexports.html"]
+  - ["reference/np_stopwords.html", "reference/reexports.html"]
+  - ["reference/np_name_freq.html", "reference/reexports.html"]
+  - ["reference/np_token_idf.html", "reference/reexports.html"]
+  - ["reference/np_addr_freq.html", "reference/reexports.html"]
 
 navbar:
   structure:
-    left:  [workflow, reference, articles, news]
-    right: [search, github]
+    left:  [workflow, guides, reference, news]
   components:
     workflow:
       text: Workflow
       href: articles/workflow.html
-
+    guides:
+      text: Guides
+      menu:
+      - text: "Workflow & project structure"
+        href: articles/workflow.html
+      - text: "A reviewer's guide"
+        href: articles/reviewer-guide.html
+      - text: "The training & evaluation dataset"
+        href: articles/training-dataset.html
+      - text: "Building a stage-1 match classifier"
+        href: articles/building-a-classifier.html
+      - text: "The candidate evaluation frame"
+        href: articles/candidate-evaluation-frame.html
+      - text: -------
+      - text: All articles
+        href: articles/index.html
 articles:
 - title: Guides
   navbar: ~
@@ -36,6 +156,7 @@ reference:
   - np_project_root
   - np_project_path
   - np_project_status
+  - np_signature_stamp
   - np_stage_schema
   - np_stage1_run
   - np_stage2_run
@@ -45,7 +166,10 @@ reference:
   - np_entity_gate
   - np_merge_decisions
 - title: Match pipeline
-  desc: Block, compare, score, veto, select, and tier candidate pairs.
+  desc: >
+    Tiers 3–6: pre-prep the reference corpus, generate candidates by blocking,
+    compare and score them, apply the veto rules, select and tier. `np_cascade()`
+    orchestrates all of it, and takes a matchdb reference directly.
   contents:
   - np_cascade
   - np_match
@@ -58,16 +182,29 @@ reference:
   - np_select
   - np_tier
   - np_route
+- title: Entity families
+  desc: >
+    Roll a query up to the family its candidates belong to — a chapter of a
+    federation, a hospital system, a school and its PTO — and tell a contest
+    between strangers from one within a family. Both take cluster membership
+    from [matchdb](https://nonprofit-open-data-collective.github.io/matchdb/)
+    (`cluster_member` joined to `cluster`).
+  contents:
+  - np_cluster_rollup
+  - np_pair_links
 - title: Batched matching
   desc: Run the stage-1 cascade over a large source in evenly sized chunks.
   contents:
   - np_batch
   - np_run_batches
-- title: Setup & normalization
+- title: Setup & standardization
   desc: >
-    Map raw datasets onto canonical fields. The normalizer itself (np_normalize(),
-    np_name_core(), the name and token statistics and the signature) lives in
-    npnormalize and is re-exported here.
+    Tier 2: map any dataset onto the canonical fields, from which every later
+    tier works. The standardization itself — `np_normalize()`, `np_name_core()`,
+    the name, token and address statistics, and the signature that pins them —
+    lives in [npnormalize](https://nonprofit-open-data-collective.github.io/npnormalize/)
+    and is re-exported here unchanged. `np_map_sam()` / `np_map_bmf()` are the
+    maps for the SAM-to-BMF deployment; write your own for another one.
   contents:
   - np_config
   - np_fields
@@ -94,7 +231,9 @@ reference:
   - np_evaluate
   - np_tune_thresholds
 - title: Review & labeling hand-off
-  desc: Build review frames, LLM prompts, and calibration/labeling tools.
+  desc: >
+    Tier 6: package what the algorithm could not settle. Review frames, LLM
+    prompts, and calibration/labeling tools.
   contents:
   - np_label_frame
   - np_calibration_frame
@@ -107,7 +246,11 @@ reference:
   - np_as_prompts
   - np_review_report
 - title: Data management, fetching & reporting
-  desc: Resolve data assets, fetch/prepare source files, run incremental diffs, and report on a run.
+  desc: >
+    Resolve data assets, fetch/prepare source files, run incremental diffs, and
+    report on a run. These build a reference from raw NCCS BMF and SAM files;
+    [matchdb](https://nonprofit-open-data-collective.github.io/matchdb/) is the
+    shorter path to a reference, and supplies tier 1 (alias enumeration) as well.
   contents:
   - np_data_root
   - np_data_path

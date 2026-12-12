@@ -39,10 +39,15 @@ np_stage1_run(
 
 - reference:
 
-  The reference BMF: raw data frame,
+  The reference: raw data frame,
   [`np_reference()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_reference.md),
-  or pre-normalized reference. May be `NULL` when `cache` holds a built
-  bundle.
+  a pre-normalized reference, or a matchdb reference from
+  [`matchdb::md_compile()`](https://nonprofit-open-data-collective.github.io/matchdb/reference/md_compile.html)
+  /
+  [`matchdb::md_reference()`](https://nonprofit-open-data-collective.github.io/matchdb/reference/md_publish.html),
+  whose precomputed tables are used as they are (see
+  [`np_cascade()`](https://nonprofit-open-data-collective.github.io/npmatch/reference/np_cascade.md)).
+  May be `NULL` when `cache` holds a built bundle.
 
 - project:
 
