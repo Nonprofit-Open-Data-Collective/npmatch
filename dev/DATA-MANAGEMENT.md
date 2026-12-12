@@ -104,6 +104,7 @@ hashed; blocking is IDF-weighted **tokenization** computed on the fly.
 | `token_idf` (per-token IDF) | `np_token_idf(name_key)` | Medium | **Yes** — cache |
 | `name_freq` (distinctiveness) | `np_name_freq(name_key)` | Medium | **Yes** — cache |
 | Blocking index (tokenized reference) | `np_ref_index(reference)` | Medium | **Yes** — reuse across passes and batches |
+| `addr_freq` (address sharing) | `np_addr_freq(street_key, zip5, street_unit_id, name_key)` | Medium | **Yes** — cache; count over the whole reference |
 | Normalized query | `np_normalize(np_query())` | Low | rebuild each run |
 | Candidate pairs / features / scores | `np_block`/`np_compare`/`np_score` | High | **Ephemeral** — except `attr(res,"pairs")`, the scored union that feeds the review frame + training table |
 
@@ -114,19 +115,32 @@ turns the ~hour normalization into a one-time cost:
 
 * An already-normalized `reference` (one that has a `name_key` column) is used
   as is rather than normalized again.
-* `name_freq`, `token_idf` and `ref_index` are optional arguments; each is
-  computed from the reference only when `NULL`.
+* `name_freq`, `token_idf`, `ref_index` and `addr_freq` are optional arguments;
+  each is computed from the reference only when `NULL`. An `addr_freq` passed
+  explicitly must come from `np_addr_freq()`; anything else is rejected rather
+  than silently recounted.
+* `addr_freq` is counted in one pass over the **whole** reference, never per
+  block — a per-block table sees only the tenants in that slice, and so
+  under-reports every shared address.
 * `ref_index` is built once per call and reused across every pass.
-  `np_run_batches()` passes all of these to each batch, so a large reference is
+  `np_run_batches()` passes all four to each batch, so a large reference is
   normalized and tokenized once for the whole run. Give it `cache = "<path>.rds"`
-  and it saves all four to disk and reloads them on the next run.
+  and it saves the normalized reference and all four tables there, reloading them
+  on the next run; a cache written before one of the tables existed gains it on
+  its next use.
+* A matchdb reference bundle already carries all four, and an argument you pass
+  explicitly wins over the bundle copy. The bundle signature stamp is checked
+  against the installed normalizer first, so one built by a different normalizer
+  errors instead of matching on stale keys.
 
 ```r
 ref <- np_normalize(np_reference(bmf))
 res <- np_cascade(todo, ref,
                   name_freq = np_name_freq(ref$name_key),
                   token_idf = np_token_idf(ref$name_key),
-                  ref_index = np_ref_index(ref))
+                  ref_index = np_ref_index(ref),
+                  addr_freq = np_addr_freq(ref$street_key, ref$zip5,
+                                           ref$street_unit_id, ref$name_key))
 ```
 
 ## Run report
