@@ -139,13 +139,13 @@ The multi-tier strategy runs cheapest-to-most-expensive and stops working on a
 source org once it is confidently placed. Exact name-and-place agreement is a
 fast hash lookup; the broad token search (comparing every shared distinctive
 word) is far costlier, so it only runs on what is still unresolved. On the 1,502
-benchmark cases, **the four exact passes settle ~88% of all YES matches before
+benchmark cases, **the four exact passes settle ~90% of all YES matches before
 the expensive token search runs at all.**
 
 ```{r funnel}
 fn <- data.frame(
   stage = c("exact name","exact name↔DBA","token, same state","de-spaced token","token, cross-state"),
-  yes   = c(845, 22, 109, 7, 1),
+  yes   = c(875, 15, 83, 11, 0),
   cost  = c("cheap","cheap","costly","costly","costliest"))
 fn$stage <- factor(fn$stage, levels = rev(fn$stage))
 if (have("ggplot2")) {
@@ -257,16 +257,16 @@ data.frame(`Ground-truth category` = unname(lbl), Count = as.integer(n),
 %%| label: fig-flow
 flowchart TD
     A["<b>All source orgs</b><br/>n = 1,502"]
-    A --> Y["🟢 <b>YES</b> · 65.2%<br/>auto-accept<br/>99.6% correct · 0.4% false-pos."]
-    A --> M["🟡 <b>MAYBE</b> · 15.8%<br/>→ Stage 2 review"]
-    A --> N["🔴 <b>NO</b> · 18.9%<br/>85.9% correct reject · 14.1% false-neg."]
-    M --> M1["Confirmed match<br/>61%"]
-    M --> M2["No match<br/>31%"]
-    M --> M3["Needs more info<br/>8%"]
-    N --> N1["Not a nonprofit<br/>43%"]
-    N --> N2["Not in active BMF<br/>34%"]
+    A --> Y["🟢 <b>YES</b> · 65.5%<br/>auto-accept<br/>99.7% correct · 0.3% wrong EIN"]
+    A --> M["🟡 <b>MAYBE</b> · 16.0%<br/>→ Stage 2 review"]
+    A --> N["🔴 <b>NO</b> · 18.5%<br/>86.3% correct reject · 13.7% false-neg."]
+    M --> M1["Pick is the match<br/>55%"]
+    M --> M2["No match<br/>26%"]
+    M --> M3["A different EIN is right<br/>19%"]
+    N --> N1["Not a nonprofit<br/>44%"]
+    N --> N2["Not in the IRS file<br/>30%"]
     N --> N3["False negative<br/>14%"]
-    N --> N4["Undetermined<br/>9%"]
+    N --> N4["Undetermined<br/>12%"]
     classDef yes fill:#c7e9c0,stroke:#31a354,color:#111;
     classDef maybe fill:#fee391,stroke:#d95f0e,color:#111;
     classDef no fill:#fdcfcf,stroke:#d73027,color:#111;
@@ -287,16 +287,20 @@ flowchart TD
   absent from the file), how often we correctly withhold a match.
 :::
 
+The figures below are from the December 2026 rerun against the unified (active +
+inactive) IRS file, with the auto-accept rules described in the workflow article,
+scored against the labels as corrected in December 2026.
+
 ```{r headline}
 data.frame(
   Metric = c("Recall / recovery — automatic", "Recall / recovery — auto + review",
              "Precision of assigned links", "Specificity"),
-  Value = c("84%", "96.5%", "~99%", "99.0%"),
+  Value = c("81.8%", "92.8%", "99.7%", "99.7%"),
   `What it means` = c(
     "of nonprofits with a findable EIN, the share auto-linked to the correct EIN",
-    "…after a human or LLM works the MAYBE queue",
-    "when an EIN is assigned, the share that are the right EIN (6 wrong of 980)",
-    "of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (3 spurious of 297)"),
+    "…if a human or LLM confirms the pick in the MAYBE queue",
+    "when an EIN is assigned, the share that are the right EIN (3 wrong of 984)",
+    "of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (1 spurious of 303)"),
   check.names = FALSE)
 ```
 
@@ -305,7 +309,7 @@ data.frame(
 ```{r denominators}
 data.frame(
   `Recall denominator` = c("Achievable — matcher performance", "Population yield — practical"),
-  Value = c("96.5%", "~85%"),
+  Value = c("92.8%", "~85%"),
   `Out of` = c(
     sprintf("nonprofits with a findable IRS record (%s)",
             format(sum(npmatch_groundtruth$gt_outcome_class == "in_bmf_match"),
@@ -315,24 +319,23 @@ data.frame(
                          c("in_bmf_match", "nonprofit_not_in_bmf")),
                    big.mark = ","))),
   Note = c("measures the algorithm itself",
-           "~1 in 11 nonprofits has no active IRS record; the inactive-file option recovers ~6%"),
+           "~1 in 12 nonprofits has no IRS record; ~3% of correct links are to inactive EINs"),
   check.names = FALSE)
 ```
 
 > Of the nonprofits in the source data that have a matchable IRS record, the
-> package recovers the correct EIN for **96.5%** (84% fully automatic, the rest
-> confirmed in review), and when it assigns an EIN it is right **~99%** of the
-> time. It correctly declines to link **99%** of the organizations that are not
-> nonprofits or are absent from the file. The main ceiling on total recovery is
-> IRS coverage itself — about **1 in 11** nonprofits has no active record — which
-> the inactive-file option partially recovers.
+> package recovers the correct EIN for **92.8%** (81.8% fully automatic, the
+> rest as the top pick in review), and when it auto-assigns an EIN it is right
+> **99.7%** of the time. It auto-links only **1 in 303** of the organizations
+> that are not nonprofits or are absent from the file. The main ceiling on total
+> recovery is IRS coverage itself: about **1 in 12** nonprofits has no IRS record.
 
 Operationally, every source org lands in one of three tiers. Here is what each
 means and where its errors come from.
 
-### **YES — "accept this match"** · ~99% correct (a wrong EIN ~1% of the time)
+### **YES — "accept this match"** · 99.7% correct (a wrong EIN about 3 times in 1,000)
 Strong name and address agreement, no veto. Reviewer effort is light: confirm the
-obvious pick. *Why the ~1% go wrong:* two different organizations sharing
+obvious pick. *Why the few go wrong:* two different organizations sharing
 distinctive words **and** an address —
 
 - **Same campus, different entity** — a booster club, auxiliary, or foundation
@@ -342,9 +345,10 @@ distinctive words **and** an address —
   government-entity rule now routes most of these to MAYBE.)*
 
 ### **MAYBE — "a match likely exists; please review"** · the review tier
-Of everything sent to MAYBE, **61% turn out to be a real match**, 31% resolve to
-no-match, and 8% need more information. Combined with YES, **~98% of all true
-matches are surfaced** for a reviewer to see. *Why a case lands here, not in YES:*
+Of everything sent to MAYBE, **74% have a real match**: for 55% it is the
+algorithm's pick, for 19% a different EIN. The other 26% have no match.
+Combined with YES, the correct EIN is the pick for **92.8% of all true
+matches**. *Why a case lands here, not in YES:*
 
 - **Subset / superset names** — "Nowlin Hall" vs "Nowlin Hall Apartments": same
   org or a related property? Name alone can't tell.
@@ -353,11 +357,11 @@ matches are surfaced** for a reviewer to see. *Why a case lands here, not in YES
 - **Cross-state parents** — a national org filing under a headquarters in a
   different state than the local address.
 
-### **NO — "no acceptable match found"** · mostly correct; ~2% of true matches missed
+### **NO — "no acceptable match found"** · mostly correct; ~3% of true matches missed
 
-Most NO answers are right. Among the correct rejections, **~50%** are genuinely
-not nonprofits (government, for-profit, individuals), **~39%** are real nonprofits
-absent from the *active* file (foreign, brand-new, co-ops, churches), and ~10%
+Most NO answers are right. Among the correct rejections, **~51%** are genuinely
+not nonprofits (government, for-profit, individuals), **~35%** are real nonprofits
+absent from the IRS file (foreign, brand-new, co-ops, churches), and ~14%
 are undetermined. The small share of **false negatives** happen two ways:
 
 1. **The right candidate was never surfaced (a "blocking" miss)** — the names are
@@ -384,7 +388,7 @@ data.frame(
   check.names = FALSE)
 ```
 
-Because YES is ~98% precise and NO is mostly correct, **the real work
+Because YES is 99.7% precise and NO is mostly correct, **the real work
 concentrates in MAYBE** — exactly where you want human judgment spent.
 
 ## 8. The review report
@@ -450,15 +454,16 @@ hundreds of thousands.
 
 ## 10. Where things stand today
 
-- **Recovery (recall) ≈ 96.5%** of nonprofits with a findable EIN — 84% fully
-  automatic, the rest confirmed in review.
-- **Precision ≈ 99%** — when an EIN is assigned, it is almost always the right one.
-- **Specificity ≈ 99%** — non-nonprofits and not-in-file organizations are
-  correctly left unlinked.
+- **Recovery (recall) ≈ 92.8%** of nonprofits with a findable EIN — 81.8% fully
+  automatic, the rest as the top pick in review.
+- **Precision ≈ 99.7%** — when an EIN is auto-assigned, it is almost always the
+  right one (3 wrong of 984).
+- **Specificity ≈ 99.7%** — non-nonprofits and not-in-file organizations are
+  almost never auto-linked (1 of 303).
 - **MAYBE is ~16% of cases** — the focused Stage-2 queue, where most of the
   remaining recovery happens.
-- The **unified** (active + inactive) IRS file raises the findable set — recovering
-  ~6% more matches to historical / defunct EINs, each tagged `active` so downstream
+- The **unified** (active + inactive) IRS file raises the findable set — about 3%
+  of correct links (33 of 1,113) are to historical / defunct EINs, each tagged `active` so downstream
   can separate current-990 matches from identity-resolution ones.
 
 ## Appendix — a peek at the evaluation dataset

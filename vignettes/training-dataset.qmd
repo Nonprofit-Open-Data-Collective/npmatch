@@ -94,21 +94,23 @@ The `gt_notes` column records every such decision.
 
 The positive event is **a correct EIN link**. *Recall* = correct links ÷
 linkable orgs; *precision* = correct ÷ accepted; the MAYBE tier is a human/LLM
-review queue, not an error bucket.
+review queue, not an error bucket. Figures are from the December 2026 rerun
+(NCCS unified BMF reference, the targeted auto-accept rules described in the
+workflow article), scored against the labels as corrected in December 2026.
 
 ```{r}
 data.frame(
   Metric = c("Linkable orgs", "Non-linkable orgs", "Recall — auto (YES only)",
              "Recall — auto + review", "Precision (YES picks correct)",
              "Auto-accept false positives"),
-  `Random (n=1,000)` = c("807", "193", "88.1%", "95.0%", "99.2%", "5"),
-  `Hard (n=502)`     = c("380", "122", "70.0%", "86.1%", "96.0%", "7"),
-  `All (n=1,502)`    = c("1,187", "315", "82.3%", "92.2%", "98.3%", "12"),
+  `Random (n=1,000)` = c("813", "187", "87.5%", "95.2%", "99.7%", "2"),
+  `Hard (n=502)`     = c("386", "116", "69.9%", "87.8%", "99.6%", "1"),
+  `All (n=1,502)`    = c("1,199", "303", "81.8%", "92.8%", "99.7%", "3"),
   check.names = FALSE)
 ```
 
 Read the **random** column as expected real-world performance: ~95% of linkable
-nonprofits are recovered once the review tier is worked, at ~99% precision on the
+nonprofits are recovered once the review tier is worked, at ~99.7% precision on the
 auto-accepted matches. The hard column is the deliberately-difficult residual.
 
 **Algorithm-only tiering** (before any review):
@@ -116,8 +118,8 @@ auto-accepted matches. The hard column is the deliberately-difficult residual.
 ```{r}
 data.frame(
   Tier = c("YES (auto-accept)", "MAYBE (review)", "NO (withhold)", "No candidates"),
-  Random = c("717", "123", "144", "16"),
-  Hard   = c("277", "136", "87", "2"),
+  Random = c("713", "109", "166", "12"),
+  Hard   = c("271", "131", "98", "2"),
   Meaning = c("strong name + address, no veto", "surfaced for human/LLM confirmation",
               "nothing cleared the review floor", "blocking found nothing"),
   check.names = FALSE)
@@ -131,8 +133,8 @@ sample:
 data.frame(
   `Outcome class` = c("in BMF (matchable)", "nonprofit, not in BMF",
                       "not a nonprofit (SAM mislabel)", "no match / n.a.", "can't determine"),
-  Random = c("807", "85", "65", "22", "21"),
-  Share  = c("80.7%", "8.5%", "6.5%", "2.2%", "2.1%"),
+  Random = c("813", "83", "65", "19", "20"),
+  Share  = c("81.3%", "8.3%", "6.5%", "1.9%", "2.0%"),
   check.names = FALSE)
 ```
 

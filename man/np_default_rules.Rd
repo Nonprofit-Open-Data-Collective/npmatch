@@ -54,7 +54,10 @@ not just the first.
 \item{\code{number_conflict} (hard)}{Both names carry embedded digit tokens and
 the two sets are disjoint — "Local 32" vs "Local 45", VFW Post 1234 vs
 Post 5678. Chapter/local/post/district numbers are identifiers, so a
-disjoint pair is a different unit of the same parent, not a typo.}
+disjoint pair is a different unit of the same parent, not a typo. A
+Roman numeral I–XX ending the name key counts as that side's number, so
+SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I conflicts and III vs 3
+agrees; a one-word name ("V") is never read as a numeral.}
 \item{\code{ordinal_conflict} (hard)}{Ordinal markers present on both sides and
 disagreeing — "First Baptist" vs "Second Baptist". Matched on canonical
 rank, so FIRST and 1ST are the same marker.}

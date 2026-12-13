@@ -59,6 +59,52 @@
   do.call(rbind, rows)
 }
 
+# Prefer an EIN's own current legal name over a secondary record of another EIN.
+#
+# A "secondary" row matched through a name that is not the organisation's current
+# legal identity: a DBA or matchdb `observed` alias, or any row of an inactive
+# EIN. A "primary" row matched on its main name, is a legal name (matchdb
+# `variant_class` legal, or untagged), and belongs to an active EIN (or the
+# reference carries no active flag). When the overall pick is secondary and some
+# other EIN has a primary row that matches at least as well by name and scores
+# at least `min_score`, that EIN becomes the pick.
+#
+# Measured on the 1,502-query labelled set (matchdb unified-observed): the
+# secondary pick lost on name to nobody -- it won on address. MARQUETTE
+# UNIVERSITY went to a student section whose DBA is the university's name;
+# RUTGERS to the foundation's observed name; BOYS AND GIRLS CLUB OF FLAGSTAFF and
+# ORENDA WILDLIFE LAND TRUST to inactive records of a parent or predecessor.
+# Returns the (possibly swapped) row per query and a swapped flag.
+.np_col <- function(df, nm, fill = NA) if (is.null(df[[nm]])) rep(fill, nrow(df)) else df[[nm]]
+
+.np_prefer_primary <- function(df, ov_row, min_score) {
+  vc  <- as.character(.np_col(df, "variant_class_y"))
+  ver <- toupper(as.character(.np_col(df, "name_ver_y")))
+  act <- as.logical(.np_col(df, "bmf_active"))
+  secondary <- (!is.na(vc) & vc %in% c("dba", "observed")) |
+               (!is.na(ver) & ver == "DBA") | (!is.na(act) & !act)
+  primary   <- (is.na(vc) | vc == "legal") & !is.na(ver) & ver == "MAIN" &
+               (is.na(act) | act)
+  swapped <- rep(FALSE, length(ov_row))
+  sec_pick <- which(secondary[ov_row])
+  if (!length(sec_pick)) return(list(row = ov_row, swapped = swapped))
+
+  cand <- which(primary & !is.na(df$score) & df$score >= min_score)
+  k <- match(df$.id[cand], df$.id[ov_row[sec_pick]])      # which secondary pick
+  ok <- !is.na(k)
+  cand <- cand[ok]; k <- k[ok]
+  p <- ov_row[sec_pick[k]]
+  ok <- df$.ein[cand] != df$.ein[p] & df$name_sim[cand] >= df$name_sim[p] - 1e-9
+  cand <- cand[ok]; k <- k[ok]
+  if (!length(cand)) return(list(row = ov_row, swapped = swapped))
+  o <- order(k, -df$score[cand], df$.ein[cand])
+  cand <- cand[o]; k <- k[o]
+  first <- !duplicated(k)
+  ov_row[sec_pick[k[first]]] <- cand[first]
+  swapped[sec_pick[k[first]]] <- TRUE
+  list(row = ov_row, swapped = swapped)
+}
+
 # Enumerate review/training candidates per query: the top-k by score plus the
 # best name-only and best address-only pairs (the loosened views). Hard-vetoed
 # pairs are dropped. Returns one tidy row per (.id, .ein) with display values,
@@ -113,10 +159,26 @@
 #' When the three views disagree, that disagreement is itself signal for review.
 #' Vetoed pairs are excluded from every "best" pick by default.
 #'
+#' @section Preferring a current legal name:
+#' A reference can hold several records per EIN: the legal name, DBAs, and
+#' (from matchdb) names observed in other sources, some of them for inactive
+#' EINs. When the `overall` pick matched through a *secondary* record (a DBA
+#' or observed name, or an inactive EIN) and a *different* EIN matches through
+#' its active legal name at least as well on name similarity, scoring at least
+#' the MAYBE threshold, the pick moves to that EIN. The swap is recorded in
+#' `overall_primary_swap`, and [np_tier()] holds a swapped pick at MAYBE: the
+#' evidence pointed two ways, so a reviewer confirms it. Turn this off with
+#' `prefer_primary = FALSE` in [np_config()].
+#'
+#' The runner-up behind `overall_margin` is the best score of a *different*
+#' EIN, so two records of the same EIN never count as a near-tie.
+#'
 #' @param pairs Scored + vetoed `np_pairs` (see [np_score()], [np_veto()]).
-#' @param config An `np_config` (see [np_config()]). Only the tie-handling
-#'   settings are used here: `tie_band`, `tie_high` and `tiebreak`, which
-#'   decide when the `overall` pick counts as a tie and how it is broken.
+#' @param config An `np_config` (see [np_config()]). Used here: the
+#'   tie-handling settings (`tie_band`, `tie_high`, `tiebreak`), which decide
+#'   when the `overall` pick counts as a tie and how it is broken;
+#'   `prefer_primary`; and the MAYBE threshold, which a swapped-to record
+#'   must reach.
 #' @param include_vetoed If `TRUE`, vetoed pairs remain eligible (recorded, not
 #'   dropped). Default `FALSE`.
 #' @return A one-row-per-query data frame of class `np_selection` with the chosen
@@ -141,6 +203,12 @@ np_select <- function(pairs, config = np_config(), include_vetoed = FALSE) {
   }
   # overall pick, with near-tie flagging and the high-tie tiebreak rule
   osum <- .np_overall_summary(df, config$tie_band, config$tie_high, config$tiebreak)
+  osum$primary_swap <- rep(FALSE, nrow(osum))
+  if (!isFALSE(config$prefer_primary) && nrow(osum) && !is.null(df$.ein)) {
+    mn <- config$thresholds[["maybe"]]
+    sw <- .np_prefer_primary(df, osum$ov_row, if (is.null(mn)) 0 else mn)
+    osum$ov_row <- sw$row; osum$primary_swap <- sw$swapped
+  }
   ov <- if (nrow(df)) df[osum$ov_row, , drop = FALSE] else df[0, , drop = FALSE]
   nm <- pick("name_sim"); ad <- pick("addr_sim")
 
@@ -157,14 +225,23 @@ np_select <- function(pairs, config = np_config(), include_vetoed = FALSE) {
   out$overall_addr_sim  <- g(ov, "addr_sim", ids)
   out$overall_veto_soft <- g(ov, "veto_soft", ids)
   out$overall_veto_reason <- g(ov, "veto_soft_reason", ids)
+  out$overall_geo_stnum <- g(ov, "geo_stnum", ids)
+  out$overall_primary_swap <- osum$primary_swap[match(ids, osum$.id)] %in% TRUE
 
   # runner-up margin: how far the best pick leads the next-best distinct entity.
   # A large margin = one clear winner; a small margin = genuine ambiguity.
-  ord2 <- order(df$.id, -df$score)
-  d2 <- df[ord2, , drop = FALSE]
-  rk <- stats::ave(seq_len(nrow(d2)), d2$.id, FUN = seq_along)
-  s1 <- d2$score[rk == 1]; names(s1) <- d2$.id[rk == 1]
-  s2 <- d2$score[rk == 2]; names(s2) <- d2$.id[rk == 2]
+  # "Distinct" is by EIN: a matchdb reference holds several rows per EIN (legal,
+  # DBA and observed names), and a second row of the picked EIN is not a rival.
+  if (!is.null(df$.ein) && nrow(df)) {
+    pick_ein <- out$overall_ein[match(df$.id, ids)]
+    other <- is.na(pick_ein) | df$.ein != pick_ein
+    s2 <- if (any(other)) tapply(df$score[other], df$.id[other], max) else numeric(0)
+  } else {
+    ord2 <- order(df$.id, -df$score)
+    d2 <- df[ord2, , drop = FALSE]
+    rk <- stats::ave(seq_len(nrow(d2)), d2$.id, FUN = seq_along)
+    s2 <- d2$score[rk == 2]; names(s2) <- d2$.id[rk == 2]
+  }
   runner <- unname(s2[ids]); runner[is.na(runner)] <- 0
   out$runner_up_score <- runner
   out$overall_margin  <- out$overall_score - runner

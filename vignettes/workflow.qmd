@@ -498,7 +498,7 @@ flowchart TD
     V -->|"<b>hard</b>: number · ordinal · direction · for-profit form"| X
     V --> SEL --> T
     T -->|"score ≥ 0.78, margin ≥ 0.05,<br/>no soft veto"| YES["🟢 <b>YES</b> — auto-accept"]
-    T -->|"0.65 ≤ score < 0.78<br/>or near-tie with runner-up<br/>or <b>soft</b> veto: affiliate · government"| MAYBE["🟡 <b>MAYBE</b> — needs a reviewer"]
+    T -->|"0.65 ≤ score < 0.78<br/>or near-tie with runner-up<br/>or <b>soft</b> veto: affiliate · government<br/>or pick moved off an alias / inactive record<br/>or weak name, house number not agreeing"| MAYBE["🟡 <b>MAYBE</b> — needs a reviewer"]
     T -->|"score < 0.65<br/>or nothing survived"| NO["🔴 <b>NO</b> — rejected"]
     classDef yes fill:#c7e9c0,stroke:#31a354,color:#111;
     classDef maybe fill:#fee391,stroke:#d95f0e,color:#111;
@@ -528,6 +528,16 @@ Candidates are scored once and the final `np_select()` / `np_tier()` run over th
 de-duplicated union, so a match found by a loose pass still competes on equal
 footing with one found early.
 
+**One record per EIN in the union.** A matchdb reference can hold several records
+for one EIN (legal-name versions, DBAs, names observed elsewhere), and each pass
+scores them all. The union keeps one per query and EIN: the record from the
+earliest pass that found the EIN, and within that pass the first record listed.
+Keeping each EIN's *best-scoring* record instead was tested in December 2026: it
+gained about half a point of auto recall but added 1–4 wrong auto-accepts on the
+benchmark, mostly inactive or wrong EINs whose name matched exactly at the same
+address. With a plain BMF reference there is one record per EIN, and its DBA is
+compared on that same record.
+
 **The vetoes exist because string similarity is worst exactly where it matters.**
 "First Presbyterian Church" and "Second Presbyterian Church" are ~95% similar and
 are two different congregations. No amount of scorer tuning separates them: the
@@ -536,9 +546,31 @@ token as a constraint on identity instead, and run *after* scoring so they can
 override a strong match. Hard vetoes remove the pair; soft vetoes cap it at
 MAYBE. `np_veto_audit()` shows what each rule is firing on.
 
-**Two things demote a YES to MAYBE**: a near-tie with the runner-up (`margin <
-0.05` — genuine ambiguity between two reference records), and a soft veto on the
-selected pair. A soft veto never pushes a MAYBE down to NO.
+The number veto also reads a trailing Roman numeral as a number, so
+`CHAPTER IV` conflicts with `CHAPTER 5` and `LOCAL II` with `LOCAL 3`. Only the
+last token counts, and a one-word name is never read as a numeral.
+
+**An alias does not outrank a current legal name.** A matchdb reference holds
+several records per EIN: the legal name, DBAs, and names observed in other
+sources, some for inactive EINs. When several EINs match a name exactly, the pick
+can land on one EIN's alias or inactive record while another EIN's active legal
+name matches just as well. `np_select()` then moves the pick to the EIN with the
+legal name and records `overall_primary_swap`; turn this off with
+`np_config(prefer_primary = FALSE)`.
+
+**Four things demote a YES to MAYBE:**
+
+- **a near-tie** with the runner-up (`margin < 0.05`): genuine ambiguity between
+  two EINs. The runner-up is the best *other* EIN, so two records of the same
+  EIN are never a tie;
+- **a soft veto** on the selected pair;
+- **a primary swap** (above): the evidence pointed at two EINs, so a reviewer
+  confirms which;
+- **a weak name without a matching house number**: name similarity below 0.90
+  (`np_config(corroborate_name_below =)`) is not enough on its own; the street
+  number must agree too.
+
+A soft veto never pushes a MAYBE down to NO.
 
 ### Two kinds of NO
 

@@ -26,9 +26,37 @@
   xor(.np_present(a), .np_present(b))
 }
 
+# A Roman numeral I-XX ending a name key, as an Arabic string ("III" -> "3"),
+# else "". Only the final token is read: the legal suffix is already stripped
+# from name_key, so SACRED HEART VILLAGE III INC ends in III, while a numeral
+# mid-name is far more often a word or an initial than a sequence number.
+.np_roman_values <- c(I = 1, II = 2, III = 3, IV = 4, V = 5, VI = 6, VII = 7,
+                      VIII = 8, IX = 9, X = 10, XI = 11, XII = 12, XIII = 13,
+                      XIV = 14, XV = 15, XVI = 16, XVII = 17, XVIII = 18,
+                      XIX = 19, XX = 20)
+.np_trailing_roman <- function(key) {
+  key <- ifelse(is.na(key), "", toupper(as.character(key)))
+  last <- sub("^.*[[:space:]]", "", trimws(key))
+  # a one-token name ("V", "X") is a name, not a sequence number
+  one_token <- !grepl("[[:space:]]", trimws(key))
+  v <- unname(.np_roman_values[last])
+  out <- ifelse(is.na(v) | one_token, "", as.character(v))
+  out[is.na(out)] <- ""
+  out
+}
+
+# Numbers in the name disagree: CHAPTER 12 vs CHAPTER 14, and (via the trailing
+# Roman numeral) SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I. A Roman
+# numeral joins that side's Arabic numbers, so III vs 3 agrees and III vs 4
+# conflicts. Only both-sided disagreement fires; a number on one side only is
+# not a conflict.
 .np_rule_number <- function(df) {
   a <- strsplit(ifelse(is.na(df$name_nums_x), "", df$name_nums_x), " ")
   b <- strsplit(ifelse(is.na(df$name_nums_y), "", df$name_nums_y), " ")
+  if (!is.null(df$name_key_x) && !is.null(df$name_key_y)) {
+    ra <- .np_trailing_roman(df$name_key_x); rb <- .np_trailing_roman(df$name_key_y)
+    a <- mapply(c, a, ra, SIMPLIFY = FALSE); b <- mapply(c, b, rb, SIMPLIFY = FALSE)
+  }
   mapply(function(x, y) {
     x <- x[nzchar(x)]; y <- y[nzchar(y)]
     length(x) > 0 && length(y) > 0 && length(intersect(x, y)) == 0
@@ -148,7 +176,10 @@
 #'   \item{`number_conflict` (hard)}{Both names carry embedded digit tokens and
 #'     the two sets are disjoint — "Local 32" vs "Local 45", VFW Post 1234 vs
 #'     Post 5678. Chapter/local/post/district numbers are identifiers, so a
-#'     disjoint pair is a different unit of the same parent, not a typo.}
+#'     disjoint pair is a different unit of the same parent, not a typo. A
+#'     Roman numeral I–XX ending the name key counts as that side's number, so
+#'     SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I conflicts and III vs 3
+#'     agrees; a one-word name ("V") is never read as a numeral.}
 #'   \item{`ordinal_conflict` (hard)}{Ordinal markers present on both sides and
 #'     disagreeing — "First Baptist" vs "Second Baptist". Matched on canonical
 #'     rank, so FIRST and 1ST are the same marker.}

@@ -9,9 +9,11 @@ np_select(pairs, config = np_config(), include_vetoed = FALSE)
 \arguments{
 \item{pairs}{Scored + vetoed \code{np_pairs} (see \code{\link[=np_score]{np_score()}}, \code{\link[=np_veto]{np_veto()}}).}
 
-\item{config}{An \code{np_config} (see \code{\link[=np_config]{np_config()}}). Only the tie-handling
-settings are used here: \code{tie_band}, \code{tie_high} and \code{tiebreak}, which
-decide when the \code{overall} pick counts as a tie and how it is broken.}
+\item{config}{An \code{np_config} (see \code{\link[=np_config]{np_config()}}). Used here: the
+tie-handling settings (\code{tie_band}, \code{tie_high}, \code{tiebreak}), which decide
+when the \code{overall} pick counts as a tie and how it is broken;
+\code{prefer_primary}; and the MAYBE threshold, which a swapped-to record
+must reach.}
 
 \item{include_vetoed}{If \code{TRUE}, vetoed pairs remain eligible (recorded, not
 dropped). Default \code{FALSE}.}
@@ -35,3 +37,19 @@ best guess — also surfaces the best match under two \emph{loosened} views:
 When the three views disagree, that disagreement is itself signal for review.
 Vetoed pairs are excluded from every "best" pick by default.
 }
+\section{Preferring a current legal name}{
+
+A reference can hold several records per EIN: the legal name, DBAs, and
+(from matchdb) names observed in other sources, some of them for inactive
+EINs. When the \code{overall} pick matched through a \emph{secondary} record (a DBA
+or observed name, or an inactive EIN) and a \emph{different} EIN matches through
+its active legal name at least as well on name similarity, scoring at least
+the MAYBE threshold, the pick moves to that EIN. The swap is recorded in
+\code{overall_primary_swap}, and \code{\link[=np_tier]{np_tier()}} holds a swapped pick at MAYBE: the
+evidence pointed two ways, so a reviewer confirms it. Turn this off with
+\code{prefer_primary = FALSE} in \code{\link[=np_config]{np_config()}}.
+
+The runner-up behind \code{overall_margin} is the best score of a \emph{different}
+EIN, so two records of the same EIN never count as a near-tie.
+}
+

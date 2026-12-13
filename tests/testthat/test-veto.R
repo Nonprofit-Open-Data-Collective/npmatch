@@ -26,6 +26,29 @@ test_that("matching embedded numbers do not veto", {
   expect_false(p$veto)
 })
 
+test_that("differing trailing Roman numerals are a hard number veto", {
+  p <- make_pair("SACRED HEART VILLAGE III", "SACRED HEART VILLAGE I INC")
+  expect_true(p$veto)
+  expect_match(p$veto_reason, "number_conflict")
+  expect_true(make_pair("AASC HOUSING II INC", "AASC HOUSING I INC")$veto)
+})
+
+test_that("a Roman numeral agrees with the same Arabic number", {
+  expect_false(make_pair("SACRED HEART VILLAGE III", "SACRED HEART VILLAGE III INC")$veto)
+  expect_false(make_pair("SACRED HEART VILLAGE 3", "SACRED HEART VILLAGE III")$veto)
+  expect_true(make_pair("SACRED HEART VILLAGE 4", "SACRED HEART VILLAGE III")$veto)
+})
+
+test_that("a numeral on one side only, or a one-word name, does not veto", {
+  expect_false(make_pair("SACRED HEART VILLAGE", "SACRED HEART VILLAGE II")$veto)
+  expect_false(make_pair("V", "X")$veto)
+})
+
+test_that(".np_trailing_roman reads only a final numeral token", {
+  expect_identical(npmatch:::.np_trailing_roman(c("VILLAGE III", "LOUIS XIV", "VITAMIN ANGELS", "X", NA)),
+                   c("3", "14", "", "", ""))
+})
+
 test_that("differing ordinals are a hard veto", {
   p <- make_pair("FIRST BAPTIST CHURCH", "SECOND BAPTIST CHURCH")
   expect_true(p$veto)
