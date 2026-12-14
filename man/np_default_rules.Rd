@@ -70,10 +70,11 @@ for-profit form — LLC, LP, LLP, PLLC, LLLP, "limited partnership". These
 forms are not used by exempt organizations, so the query is not the BMF
 record it resembles. Reads \code{name_raw_x} because normalization strips the
 legal suffix out of \code{name_key}.}
-\item{\code{affiliate_suffix} (soft)}{The candidate's last token is a
+\item{\code{affiliate_suffix} (soft)}{The candidate name carries a
 subordinate-affiliate word — FOUNDATION, ENDOWMENT, AUXILIARY, BOOSTERS,
-BOOSTER — that the query name does not carry, on an otherwise strong name
-match (\code{name_key >= 0.95}). Query "Rend Lake College" matched to "Rend
+BOOSTER — anywhere (ahead of a trailing INC as well), that the query name
+does not carry, on a close name match (\code{name_key >= 0.85}). A query name
+cut short or run together (FOUN, FOUNDATIONFORTHE) still carries it. Query "Rend Lake College" matched to "Rend
 Lake College Foundation": the parent is absent from the reference and its
 fundraising arm absorbed the match. Often the right EIN in practice, so
 it is routed to review rather than rejected. If the query itself carries

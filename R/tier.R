@@ -42,9 +42,8 @@
 #'   and a soft veto on a pair that was not selected has no effect.
 #'
 #' The soft rules in the shipped rule set are `affiliate_suffix` (the candidate
-#' ends in a subordinate-affiliate token — FOUNDATION / ENDOWMENT / AUXILIARY /
-#' BOOSTERS — that the query name does not carry, on an otherwise strong name
-#' match) and `government_entity` (the query is a municipality, school district,
+#' carries a subordinate-affiliate word — FOUNDATION / ENDOWMENT / AUXILIARY /
+#' BOOSTERS — that the query name does not carry, on a close name match) and `government_entity` (the query is a municipality, school district,
 #' or special district). Both mean "plausible, but a human should look". See
 #' [np_default_rules()] for the full set and the hard rules, and [np_route()]
 #' for how the reason text is surfaced to reviewers.

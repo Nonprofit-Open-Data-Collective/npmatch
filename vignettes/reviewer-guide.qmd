@@ -257,8 +257,8 @@ data.frame(`Ground-truth category` = unname(lbl), Count = as.integer(n),
 %%| label: fig-flow
 flowchart TD
     A["<b>All source orgs</b><br/>n = 1,502"]
-    A --> Y["🟢 <b>YES</b> · 65.5%<br/>auto-accept<br/>99.7% correct · 0.3% wrong EIN"]
-    A --> M["🟡 <b>MAYBE</b> · 16.0%<br/>→ Stage 2 review"]
+    A --> Y["🟢 <b>YES</b> · 65.2%<br/>auto-accept<br/>99.9% correct · 0.1% wrong EIN"]
+    A --> M["🟡 <b>MAYBE</b> · 16.2%<br/>→ Stage 2 review"]
     A --> N["🔴 <b>NO</b> · 18.5%<br/>86.7% correct reject · 13.3% false-neg."]
     M --> M1["Pick is the match<br/>55%"]
     M --> M2["No match<br/>25%"]
@@ -295,12 +295,12 @@ scored against the labels as corrected in December 2026.
 data.frame(
   Metric = c("Recall / recovery — automatic", "Recall / recovery — auto + review",
              "Precision of assigned links", "Specificity"),
-  Value = c("81.8%", "92.8%", "99.7%", "99.7%"),
+  Value = c("81.7%", "92.7%", "99.9%", "100%"),
   `What it means` = c(
     "of nonprofits with a findable EIN, the share auto-linked to the correct EIN",
     "…if a human or LLM confirms the pick in the MAYBE queue",
-    "when an EIN is assigned, the share that are the right EIN (3 wrong of 984)",
-    "of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (1 spurious of 303)"),
+    "when an EIN is assigned, the share that are the right EIN (1 wrong of 980)",
+    "of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (none of 303)"),
   check.names = FALSE)
 ```
 
@@ -309,7 +309,7 @@ data.frame(
 ```{r denominators}
 data.frame(
   `Recall denominator` = c("Achievable — matcher performance", "Population yield — practical"),
-  Value = c("92.8%", "~85%"),
+  Value = c("92.7%", "~85%"),
   `Out of` = c(
     sprintf("nonprofits with a findable IRS record (%s)",
             format(sum(npmatch_groundtruth$gt_outcome_class == "in_bmf_match"),
@@ -324,22 +324,24 @@ data.frame(
 ```
 
 > Of the nonprofits in the source data that have a matchable IRS record, the
-> package recovers the correct EIN for **92.8%** (81.8% fully automatic, the
+> package recovers the correct EIN for **92.7%** (81.7% fully automatic, the
 > rest as the top pick in review), and when it auto-assigns an EIN it is right
-> **99.7%** of the time. It auto-links only **1 in 303** of the organizations
+> **99.9%** of the time. It auto-linked **none of the 303** organizations
 > that are not nonprofits or are absent from the file. The main ceiling on total
 > recovery is IRS coverage itself: about **1 in 12** nonprofits has no IRS record.
 
 Operationally, every source org lands in one of three tiers. Here is what each
 means and where its errors come from.
 
-### **YES — "accept this match"** · 99.7% correct (a wrong EIN about 3 times in 1,000)
+### **YES — "accept this match"** · 99.9% correct (a wrong EIN about once in 1,000)
 Strong name and address agreement, no veto. Reviewer effort is light: confirm the
 obvious pick. *Why the few go wrong:* two different organizations sharing
 distinctive words **and** an address —
 
 - **Same campus, different entity** — a booster club, auxiliary, or foundation
-  at its parent's building ("Virtua Health" vs "Virtua Health and Rehabilitation").
+  at its parent's building ("Virtua Health" vs "Virtua Health and Rehabilitation"). *(The
+  affiliate rule now routes a pick that carries FOUNDATION, ENDOWMENT, AUXILIARY or
+  BOOSTERS when the source name does not to MAYBE, wherever the word sits.)*
 - **Same distinctive name, wrong entity type** — "Luzerne County Housing
   Authority" pulled toward "Luzerne County Historical Society." *(A new
   government-entity rule now routes most of these to MAYBE.)*
@@ -347,7 +349,7 @@ distinctive words **and** an address —
 ### **MAYBE — "a match likely exists; please review"** · the review tier
 Of everything sent to MAYBE, **75% have a real match**: for 55% it is the
 algorithm's pick, for 20% a different EIN. The other 25% have no match.
-Combined with YES, the correct EIN is the pick for **92.8% of all true
+Combined with YES, the correct EIN is the pick for **92.7% of all true
 matches**. *Why a case lands here, not in YES:*
 
 - **Subset / superset names** — "Nowlin Hall" vs "Nowlin Hall Apartments": same
@@ -388,7 +390,7 @@ data.frame(
   check.names = FALSE)
 ```
 
-Because YES is 99.7% precise and NO is mostly correct, **the real work
+Because YES is 99.9% precise and NO is mostly correct, **the real work
 concentrates in MAYBE** — exactly where you want human judgment spent.
 
 ## 8. The review report
@@ -454,17 +456,24 @@ hundreds of thousands.
 
 ## 10. Where things stand today
 
-- **Recovery (recall) ≈ 92.8%** of nonprofits with a findable EIN — 81.8% fully
+- **Recovery (recall) ≈ 92.7%** of nonprofits with a findable EIN — 81.7% fully
   automatic, the rest as the top pick in review.
-- **Precision ≈ 99.7%** — when an EIN is auto-assigned, it is almost always the
-  right one (3 wrong of 984).
-- **Specificity ≈ 99.7%** — non-nonprofits and not-in-file organizations are
-  almost never auto-linked (1 of 303).
+- **Precision ≈ 99.9%** — when an EIN is auto-assigned, it is almost always the
+  right one (1 wrong of 980).
+- **Specificity ≈ 100%** — non-nonprofits and not-in-file organizations are
+  almost never auto-linked (none of 303).
 - **MAYBE is ~16% of cases** — the focused Stage-2 queue, where most of the
   remaining recovery happens.
 - The **unified** (active + inactive) IRS file raises the findable set — about 3%
-  of correct links (33 of 1,113) are to historical / defunct EINs, each tagged `active` so downstream
+  of correct links (32 of 1,112) are to historical / defunct EINs, each tagged `active` so downstream
   can separate current-990 matches from identity-resolution ones.
+- **Out of sample:** 1,000 fresh SAM nonprofit registrations, labeled blind after
+  the cascade was frozen, gave 87.2% automatic and 93.4% auto + review recall with
+  99.2% precision on the NCCS file (6 wrong of 789 auto-accepts), close to the
+  development figures. Five of the seven distinct wrong auto-accepts across the
+  NCCS and matchdb references confused a foundation or endowment with the
+  organization it supports; the affiliate rule was then widened to hold the
+  common direction of that mistake for review.
 
 ## Appendix — a peek at the evaluation dataset
 

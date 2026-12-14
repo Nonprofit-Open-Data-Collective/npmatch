@@ -304,7 +304,7 @@ query out of later (looser, costlier) passes once it is resolved (**residual pru
 2. ordinal conflict — `FIRST` vs `SECOND` -> **hard** :: `.np_rule_ordinal()`
 3. direction conflict — `SOUTHWEST` vs `SOUTHEAST` -> **hard** :: `.np_rule_direction()`
 4. for-profit form — query's raw name ends in `LLC` / `LP` / `LLP` / `PLLC` -> **hard** (no exempt org uses these) :: `.np_rule_forprofit()`
-5. affiliate-suffix mismatch — query `X` matched to candidate `X FOUNDATION` on a strong name match -> **soft** (cap at MAYBE) :: `.np_rule_affiliate_suffix()`
+5. affiliate mismatch — query `X` matched to candidate `X FOUNDATION` (or `X CHARITABLE FOUNDATION INC`) on a close name match (`name_key >= 0.85`) -> **soft** (cap at MAYBE) :: `.np_rule_affiliate_suffix()`
 6. government entity — query is a municipality / school district / special district / authority -> **soft** :: `.np_rule_government()`
 7. add `veto` / `veto_reason` (hard) and `veto_soft` / `veto_soft_reason` (soft)
 

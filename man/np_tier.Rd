@@ -61,9 +61,8 @@ and a soft veto on a pair that was not selected has no effect.
 }
 
 The soft rules in the shipped rule set are \code{affiliate_suffix} (the candidate
-ends in a subordinate-affiliate token — FOUNDATION / ENDOWMENT / AUXILIARY /
-BOOSTERS — that the query name does not carry, on an otherwise strong name
-match) and \code{government_entity} (the query is a municipality, school district,
+carries a subordinate-affiliate word — FOUNDATION / ENDOWMENT / AUXILIARY /
+BOOSTERS — that the query name does not carry, on a close name match) and \code{government_entity} (the query is a municipality, school district,
 or special district). Both mean "plausible, but a human should look". See
 \code{\link[=np_default_rules]{np_default_rules()}} for the full set and the hard rules, and \code{\link[=np_route]{np_route()}}
 for how the reason text is surfaced to reviewers.

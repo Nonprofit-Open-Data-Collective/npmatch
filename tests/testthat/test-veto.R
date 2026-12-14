@@ -125,3 +125,22 @@ test_that("legal-form rule is off by default but can be enabled", {
   expect_false(p_off$veto)
   expect_true(p_on$veto)
 })
+
+test_that("an affiliate word the query lacks is a soft veto, wherever it sits", {
+  p <- make_pair("RENT LAKE COLLEGE", "RENT LAKE COLLEGE FOUNDATION")
+  expect_true(p$veto_soft); expect_match(p$veto_soft_reason, "affiliate_suffix")
+  # ahead of a trailing legal form
+  expect_true(make_pair("CASCADE MEDICAL CENTER", "CASCADE MEDICAL CENTER FOUNDATION INC")$veto_soft)
+  # in the middle of the name
+  expect_true(make_pair("SAINT JOSEPH HIGH SCHOOL INC", "SAINT JOSEPH HIGH SCHOOL ENDOWMENT FUND")$veto_soft)
+})
+
+test_that("no affiliate veto when the query carries the word, even cut short", {
+  expect_false(make_pair("RENT LAKE COLLEGE FOUNDATION", "RENT LAKE COLLEGE FOUNDATION INC")$veto_soft)
+  expect_false(make_pair("MUSEUM OF BLACK JOY FOUN", "MUSEUM OF BLACK JOY FOUNDATION")$veto_soft)
+  expect_false(make_pair("BRIDGE BUILDERS COMMUNITY FOUNDATIONS", "BRIDGE BUILDERS COMMUNITY FOUNDATION")$veto_soft)
+  # the reverse direction (query names the foundation) is not a veto
+  expect_false(make_pair("NASHVILLE CHAMBER OF COMMERCE FOUNDATION", "NASHVILLE CHAMBER OF COMMERCE")$veto_soft)
+  # a weak name match is left to the name-strength demotion
+  expect_false(make_pair("RIVERSIDE ARTS", "WESTSIDE HISTORY FOUNDATION")$veto_soft)
+})

@@ -103,14 +103,14 @@ data.frame(
   Metric = c("Linkable orgs", "Non-linkable orgs", "Recall — auto (YES only)",
              "Recall — auto + review", "Precision (YES picks correct)",
              "Auto-accept false positives"),
-  `Random (n=1,000)` = c("812", "188", "87.6%", "95.3%", "99.7%", "2"),
-  `Hard (n=502)`     = c("387", "115", "69.8%", "87.6%", "99.6%", "1"),
-  `All (n=1,502)`    = c("1,199", "303", "81.8%", "92.8%", "99.7%", "3"),
+  `Random (n=1,000)` = c("812", "188", "87.6%", "95.3%", "99.9%", "1"),
+  `Hard (n=502)`     = c("387", "115", "69.3%", "87.3%", "100%", "0"),
+  `All (n=1,502)`    = c("1,199", "303", "81.7%", "92.7%", "99.9%", "1"),
   check.names = FALSE)
 ```
 
 Read the **random** column as expected real-world performance: ~95% of linkable
-nonprofits are recovered once the review tier is worked, at ~99.7% precision on the
+nonprofits are recovered once the review tier is worked, at ~99.9% precision on the
 auto-accepted matches. The hard column is the deliberately-difficult residual.
 
 **Algorithm-only tiering** (before any review):
@@ -118,8 +118,8 @@ auto-accepted matches. The hard column is the deliberately-difficult residual.
 ```{r}
 data.frame(
   Tier = c("YES (auto-accept)", "MAYBE (review)", "NO (withhold)", "No candidates"),
-  Random = c("713", "109", "166", "12"),
-  Hard   = c("271", "131", "98", "2"),
+  Random = c("712", "110", "166", "12"),
+  Hard   = c("268", "134", "98", "2"),
   Meaning = c("strong name + address, no veto", "surfaced for human/LLM confirmation",
               "nothing cleared the review floor", "blocking found nothing"),
   check.names = FALSE)

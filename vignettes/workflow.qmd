@@ -498,7 +498,7 @@ flowchart TD
     V -->|"<b>hard</b>: number · ordinal · direction · for-profit form"| X
     V --> SEL --> T
     T -->|"score ≥ 0.78, margin ≥ 0.05,<br/>no soft veto"| YES["🟢 <b>YES</b> — auto-accept"]
-    T -->|"0.65 ≤ score < 0.78<br/>or near-tie with runner-up<br/>or <b>soft</b> veto: affiliate · government<br/>or pick moved off an alias / inactive record<br/>or weak name, house number not agreeing"| MAYBE["🟡 <b>MAYBE</b> — needs a reviewer"]
+    T -->|"0.65 ≤ score < 0.78<br/>or near-tie with runner-up<br/>or <b>soft</b> veto: affiliate · government<br/>or pick moved off an alias / inactive record<br/>or weak name, house number not agreeing<br/>or inactive pick, no exact legal name"| MAYBE["🟡 <b>MAYBE</b> — needs a reviewer"]
     T -->|"score < 0.65<br/>or nothing survived"| NO["🔴 <b>NO</b> — rejected"]
     classDef yes fill:#c7e9c0,stroke:#31a354,color:#111;
     classDef maybe fill:#fee391,stroke:#d95f0e,color:#111;

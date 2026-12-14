@@ -79,12 +79,21 @@
   .np_both_present(a, b) & a != b
 }
 
-# Candidate name ends in a subordinate-affiliate token (FOUNDATION, ENDOWMENT,
-# AUXILIARY, BOOSTERS) that the query name does not carry, on an otherwise strong
-# name match -> soft. When only the affiliate arm is in the reference (its parent
-# org absent) it gets matched to a query that named the parent; route to review
-# instead of auto-accepting. If the query itself carries the token, no conflict.
+# Candidate name carries a subordinate-affiliate word (FOUNDATION, ENDOWMENT,
+# AUXILIARY, BOOSTERS) that the query name does not, on a close name match ->
+# soft. When only the affiliate arm is in the reference (its parent org absent)
+# it gets matched to a query that named the parent; route to review instead of
+# auto-accepting. If the query itself carries the word, no conflict.
+# The word may sit anywhere in the candidate (THE WASTE MANAGEMENT CHARITABLE
+# FOUNDATION, CASCADE MEDICAL CENTER FOUNDATION INC); on the query side a SAM
+# name cut short (MUSEUM OF BLACK JOY FOUN) or run together (ROSSETTI
+# FOUNDATIONFORTHE ARTS) still counts as carrying it.
+# Measured on the 1,502-query labelled set: held 1 wrong auto-accept and no
+# correct one. The reverse direction (query names a foundation, candidate does
+# not) held 2 correct auto-accepts for 1 wrong one, so it is not included.
 .np_affiliate_tokens <- c("FOUNDATION", "ENDOWMENT", "AUXILIARY", "BOOSTERS", "BOOSTER")
+.np_affiliate_rx_ref   <- "(^| )(FOUNDATIONS?|ENDOWMENTS?|AUXILIARY|BOOSTERS?)( |$)"
+.np_affiliate_rx_query <- "(^| )(FOUN[A-Z]*|ENDOW[A-Z]*|AUXIL[A-Z]*|BOOSTER[A-Z]*)( |$)"
 
 .np_rule_affiliate_suffix <- function(df) {
   n <- nrow(df)
@@ -93,15 +102,11 @@
   norm <- function(x) trimws(gsub("\\s+", " ",
             gsub("[^A-Z0-9 ]", " ", toupper(ifelse(is.na(x), "", x)))))
   cy <- norm(ny)
-  lastok <- sub("^.* ", "", cy)                       # last token of candidate
-  cand <- which(lastok %in% .np_affiliate_tokens & grepl(" ", cy) &
-                !is.na(nk) & nk >= 0.95)              # >=2 tokens, strong name match
+  cand <- which(grepl(.np_affiliate_rx_ref, cy) & grepl(" ", cy) &
+                !is.na(nk) & nk >= 0.85)              # >=2 tokens, close name match
   out <- logical(n)
   if (!length(cand)) return(out)
-  qx <- norm(nx[cand]); lo <- lastok[cand]
-  # query does NOT already contain that affiliate token as a whole word
-  qhas <- mapply(function(l, x) grepl(paste0("(^| )", l, "( |$)"), x), lo, qx)
-  out[cand] <- !qhas
+  out[cand] <- !grepl(.np_affiliate_rx_query, norm(nx[cand]))
   out
 }
 
@@ -192,10 +197,11 @@
 #'     forms are not used by exempt organizations, so the query is not the BMF
 #'     record it resembles. Reads `name_raw_x` because normalization strips the
 #'     legal suffix out of `name_key`.}
-#'   \item{`affiliate_suffix` (soft)}{The candidate's last token is a
+#'   \item{`affiliate_suffix` (soft)}{The candidate name carries a
 #'     subordinate-affiliate word — FOUNDATION, ENDOWMENT, AUXILIARY, BOOSTERS,
-#'     BOOSTER — that the query name does not carry, on an otherwise strong name
-#'     match (`name_key >= 0.95`). Query "Rend Lake College" matched to "Rend
+#'     BOOSTER — anywhere (ahead of a trailing INC as well), that the query name
+#'     does not carry, on a close name match (`name_key >= 0.85`). A query name
+#'     cut short or run together (FOUN, FOUNDATIONFORTHE) still carries it. Query "Rend Lake College" matched to "Rend
 #'     Lake College Foundation": the parent is absent from the reference and its
 #'     fundraising arm absorbed the match. Often the right EIN in practice, so
 #'     it is routed to review rather than rejected. If the query itself carries
@@ -259,7 +265,7 @@ np_default_rules <- function() {
             "Directional markers disagree (SOUTHWEST vs SOUTHEAST ...)",
             .np_rule_direction, severity = "hard"),
     np_rule("affiliate_suffix",
-            "Candidate carries a subordinate-affiliate suffix the query lacks (FOUNDATION/ENDOWMENT/AUXILIARY/BOOSTERS)",
+            "Candidate carries a subordinate-affiliate word the query lacks (FOUNDATION/ENDOWMENT/AUXILIARY/BOOSTERS)",
             .np_rule_affiliate_suffix, severity = "soft"),
     np_rule("forprofit_form",
             "Query legal name ends in a for-profit form (LLC/LP/LLP/PLLC)",
