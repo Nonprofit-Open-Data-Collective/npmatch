@@ -108,7 +108,9 @@
 # Flag an overall pick whose EIN is inactive and has no legal name that equals
 # the query name. Only the pick EIN's rows that were paired with the query are
 # seen: every row must carry `bmf_active = FALSE` (a reference without the flag
-# never fires), and none may be a main legal name with name similarity 1.
+# never fires), and none may be a main legal name whose normalised key equals
+# the query's (`name_key_x == name_key_y`; a name similarity of 1 is not enough,
+# since a token-subset match also scores 1).
 # Measured on the 1,502-query labelled set (matchdb unified-observed): on top of
 # prefer_primary it held 2 auto-accepts, both wrong, and no correct one.
 .np_inactive_inexact <- function(df, ov_row) {
@@ -117,8 +119,11 @@
   vc  <- as.character(.np_col(df, "variant_class_y"))
   ver <- toupper(as.character(.np_col(df, "name_ver_y")))
   act <- as.logical(df$bmf_active)
-  legal_exact <- (is.na(vc) | vc == "legal") & (is.na(ver) | ver == "MAIN") &
-    !is.na(df$name_sim) & df$name_sim >= 1 - 1e-9
+  same <- if (!is.null(df$name_key_x) && !is.null(df$name_key_y)) {
+    kx <- toupper(trimws(df$name_key_x)); ky <- toupper(trimws(df$name_key_y))
+    !is.na(kx) & !is.na(ky) & nzchar(kx) & kx == ky
+  } else !is.na(df$name_sim) & df$name_sim >= 1 - 1e-9
+  legal_exact <- (is.na(vc) | vc == "legal") & (is.na(ver) | ver == "MAIN") & same
   key  <- paste(df$.id, df$.ein, sep = "\r")
   pk   <- key[ov_row]
   rows <- key %in% pk

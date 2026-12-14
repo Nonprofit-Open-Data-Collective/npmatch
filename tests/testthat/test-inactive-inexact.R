@@ -48,3 +48,10 @@ test_that("an exact name through a DBA does not count as a legal name", {
                    np_config(prefer_primary = FALSE))
   expect_true(sel$overall_inactive_inexact)
 })
+
+test_that("a token-subset name scores 1 but is not an exact legal name", {
+  pr <- inactive_frames("NORTH AUGUSTA YOUTH", qname = "NORTH AUGUSTA YOUTH WORSHIP CENTER")
+  d <- as.data.frame(pr)
+  sel <- np_select(pr, np_config())
+  expect_true(sel$overall_inactive_inexact)
+})
