@@ -24,7 +24,10 @@ np_config(
   substring_p = NULL,
   rules = np_default_rules(),
   geo_weights = np_default_geo_weights(),
-  name_geo = c(name = 0.6, geo = 0.4)
+  name_geo = c(name = 0.6, geo = 0.4),
+  prefer_primary = TRUE,
+  corroborate_name_below = 0.9,
+  hold_inactive_inexact = TRUE
 )
 }
 \arguments{
@@ -116,6 +119,24 @@ user-extended version).}
 
 \item{name_geo}{Named numeric \code{c(name=, geo=)} splitting the hierarchical
 score between the name and the geo sub-score. Should sum to 1.}
+
+\item{prefer_primary}{When the overall pick matched through a secondary
+record -- a DBA or observed (alias) name, or an inactive EIN -- and another
+candidate EIN's active legal name matches at least as well by name and
+scores at least \code{thresholds["maybe"]}, pick that EIN instead and hold the
+query at MAYBE (\code{overall_primary_swap}). An alias should not outrank an
+organisation's own current name; the two are a name tie a reviewer settles.
+Default \code{TRUE}.}
+
+\item{corroborate_name_below}{A YES whose name similarity is below this
+value is held at MAYBE unless the house number also agrees
+(\code{geo_stnum == 1}). Token-overlap matches below 0.90 were the source of
+most wrong auto-accepts (dev/TOKEN-STATE-PRECISION.md). \code{NULL} disables.}
+
+\item{hold_inactive_inexact}{Hold a YES at MAYBE when the picked EIN is
+inactive (\code{bmf_active = FALSE} on every matched row) and none of its legal
+names equals the query name (\code{overall_inactive_inexact}). A reference with
+no active flag is unaffected. Default \code{TRUE}.}
 }
 \value{
 An object of class \code{np_config}.

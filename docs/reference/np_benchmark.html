@@ -115,8 +115,21 @@ comparison reflects how the tiering would actually behave.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame, one row per method, with AUC and tuned-threshold
-precision/recall/coverage. Out-of-fold scores are attached as
-attribute <code>scores</code>.</p>
+precision/recall/coverage, plus <code>rank_deficient_folds</code>: the number of
+<code>model</code> folds whose fit dropped a term (<code>NA</code> for the unsupervised rows).
+Out-of-fold scores are attached as attribute <code>scores</code>, and
+<code>rank_deficient</code> holds one entry per affected fold, named by fold number
+and listing the terms it dropped.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>On a small labelled set a fold can hold fewer usable rows than the model
+has features, leaving that fold's fit rank-deficient and its out-of-fold
+predictions unidentified. That is an expected consequence of splitting a
+small set, so <code><a href="np_train.html">np_train()</a></code>'s per-model warning is muffled here and the
+count is reported in the <code>rank_deficient_folds</code> column instead, with the
+per-fold detail on the <code>rank_deficient</code> attribute. A non-zero count means
+the <code>model</code> row should be read as provisional.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

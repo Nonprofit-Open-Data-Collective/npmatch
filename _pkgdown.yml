@@ -268,7 +268,7 @@ reference:
   - np_diff_unmatched
   - np_run_report
 - title: Datasets
-  desc: The hand-labeled 1,502-org training/evaluation benchmark.
+  desc: The hand-labeled 1,502-org development benchmark and its 1,000-org blind holdout.
   contents:
   - npmatch_eval
   - npmatch_groundtruth

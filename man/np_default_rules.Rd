@@ -54,7 +54,10 @@ not just the first.
 \item{\code{number_conflict} (hard)}{Both names carry embedded digit tokens and
 the two sets are disjoint — "Local 32" vs "Local 45", VFW Post 1234 vs
 Post 5678. Chapter/local/post/district numbers are identifiers, so a
-disjoint pair is a different unit of the same parent, not a typo.}
+disjoint pair is a different unit of the same parent, not a typo. A
+Roman numeral I–XX ending the name key counts as that side's number, so
+SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I conflicts and III vs 3
+agrees; a one-word name ("V") is never read as a numeral.}
 \item{\code{ordinal_conflict} (hard)}{Ordinal markers present on both sides and
 disagreeing — "First Baptist" vs "Second Baptist". Matched on canonical
 rank, so FIRST and 1ST are the same marker.}
@@ -67,10 +70,11 @@ for-profit form — LLC, LP, LLP, PLLC, LLLP, "limited partnership". These
 forms are not used by exempt organizations, so the query is not the BMF
 record it resembles. Reads \code{name_raw_x} because normalization strips the
 legal suffix out of \code{name_key}.}
-\item{\code{affiliate_suffix} (soft)}{The candidate's last token is a
+\item{\code{affiliate_suffix} (soft)}{The candidate name carries a
 subordinate-affiliate word — FOUNDATION, ENDOWMENT, AUXILIARY, BOOSTERS,
-BOOSTER — that the query name does not carry, on an otherwise strong name
-match (\code{name_key >= 0.95}). Query "Rend Lake College" matched to "Rend
+BOOSTER — anywhere (ahead of a trailing INC as well), that the query name
+does not carry, on a close name match (\code{name_key >= 0.85}). A query name
+cut short or run together (FOUN, FOUNDATIONFORTHE) still carries it. Query "Rend Lake College" matched to "Rend
 Lake College Foundation": the parent is absent from the reference and its
 fundraising arm absorbed the match. Often the right EIN in practice, so
 it is routed to review rather than rejected. If the query itself carries

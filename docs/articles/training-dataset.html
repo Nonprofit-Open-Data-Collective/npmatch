@@ -87,7 +87,7 @@
 
 
 
-    <p><em>A hand-labeled benchmark of 1,502 organizations linking the SAM/USASpending nonprofit registry to the IRS Business Master File — how it was built, how the matcher performs on it, and how to use it to train and benchmark Stage-1 classifiers or drive an LLM review loop.</em></p>
+    <p><em>A hand-labeled benchmark of 1,502 organizations, plus a 1,000-organization blind holdout, linking the SAM/USASpending nonprofit registry to the IRS Business Master File — how it was built, how the matcher performs on it, and how to use it to train and benchmark Stage-1 classifiers or drive an LLM review loop.</em></p>
 <section class="level2"><h2 id="what-this-dataset-is">1. What this dataset is<a class="anchor" aria-label="anchor" href="#what-this-dataset-is"></a>
 </h2>
 <p><code>npmatch</code> links organizations that appear as nonprofits in the SAM / USASpending registry (keyed by <strong>UEI</strong>) to the IRS Business Master File of exempt organizations (keyed by <strong>EIN</strong>). To measure and improve that process we hand-labeled a benchmark of <strong>1,502 source organizations</strong>:</p>
@@ -98,6 +98,7 @@
 <strong>502 hard cases</strong> — an oversample of the difficult residual (fuzzy names, DBA/address divergence, ambiguous entities). Use these to probe failure modes and train a classifier on the cases that actually matter; <strong>do not</strong> read population rates off this stratum.</li>
 </ul>
 <p>The benchmark does triple duty: a <strong>validation set</strong> for the matcher, a <strong>training set</strong> for Stage-1 (name/address) classifier models, and a <strong>demo corpus</strong> for exploring the package.</p>
+<p>The matcher’s rules were tuned against these 1,502 labels, so they are a <em>development</em> set. A second tranche of <strong>1,000 holdout organizations</strong>, drawn fresh and labeled blind in December 2026 after the cascade was frozen, measures performance out of sample (see “Holdout validation” below). Both tranches ship in <code>npmatch_groundtruth</code>, separated by its <code>tranche</code> column (<code>"dev_2026_08"</code> and <code>"holdout_2026_12"</code>); report them separately.</p>
 </section><section class="level2"><h2 id="how-the-dataset-was-built">2. How the dataset was built<a class="anchor" aria-label="anchor" href="#how-the-dataset-was-built"></a>
 </h2>
 <div class="cell" data-layout-align="default">
@@ -172,7 +173,7 @@
 <p>An important labeling subtlety: matching uses the <strong>unified</strong> BMF (active + inactive) on purpose. 30 organizations first tagged “not in BMF” — because labeling initially checked only the <em>active</em> file — turned out to be exact name + address matches to <strong>inactive</strong> BMF records (lapsed or recently-registered orgs). These were corrected to <code>in_bmf_match</code> with the inactive EIN (20 by an exact name+address rule, 10 confirmed on manual/web review). A further 6 plausible-but-unconfirmed candidates were reviewed and rejected (affiliate siblings such as a hospital’s <em>Foundation</em>, and cross-state name collisions). The <code>gt_notes</code> column records every such decision.</p>
 </section></section><section class="level2"><h2 id="record-linkage-performance">3. Record-linkage performance<a class="anchor" aria-label="anchor" href="#record-linkage-performance"></a>
 </h2>
-<p>The positive event is <strong>a correct EIN link</strong>. <em>Recall</em> = correct links ÷ linkable orgs; <em>precision</em> = correct ÷ accepted; the MAYBE tier is a human/LLM review queue, not an error bucket.</p>
+<p>The positive event is <strong>a correct EIN link</strong>. <em>Recall</em> = correct links ÷ linkable orgs; <em>precision</em> = correct ÷ accepted; the MAYBE tier is a human/LLM review queue, not an error bucket. Figures are from the December 2026 rerun (NCCS unified BMF reference, the targeted auto-accept rules described in the workflow article), scored against the labels as corrected in December 2026.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="kable-table">
@@ -192,46 +193,46 @@
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Linkable orgs</td>
-<td style="text-align: left;">807</td>
-<td style="text-align: left;">380</td>
-<td style="text-align: left;">1,187</td>
+<td style="text-align: left;">812</td>
+<td style="text-align: left;">387</td>
+<td style="text-align: left;">1,199</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Non-linkable orgs</td>
-<td style="text-align: left;">193</td>
-<td style="text-align: left;">122</td>
-<td style="text-align: left;">315</td>
+<td style="text-align: left;">188</td>
+<td style="text-align: left;">115</td>
+<td style="text-align: left;">303</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Recall — auto (YES only)</td>
-<td style="text-align: left;">88.1%</td>
-<td style="text-align: left;">70.0%</td>
-<td style="text-align: left;">82.3%</td>
+<td style="text-align: left;">87.6%</td>
+<td style="text-align: left;">69.3%</td>
+<td style="text-align: left;">81.7%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Recall — auto + review</td>
-<td style="text-align: left;">95.0%</td>
-<td style="text-align: left;">86.1%</td>
-<td style="text-align: left;">92.2%</td>
+<td style="text-align: left;">95.3%</td>
+<td style="text-align: left;">87.3%</td>
+<td style="text-align: left;">92.7%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Precision (YES picks correct)</td>
-<td style="text-align: left;">99.2%</td>
-<td style="text-align: left;">96.0%</td>
-<td style="text-align: left;">98.3%</td>
+<td style="text-align: left;">99.9%</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">99.9%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Auto-accept false positives</td>
-<td style="text-align: left;">5</td>
-<td style="text-align: left;">7</td>
-<td style="text-align: left;">12</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 </div>
-<p>Read the <strong>random</strong> column as expected real-world performance: ~95% of linkable nonprofits are recovered once the review tier is worked, at ~99% precision on the auto-accepted matches. The hard column is the deliberately-difficult residual.</p>
+<p>Read the <strong>random</strong> column as expected real-world performance: ~95% of linkable nonprofits are recovered once the review tier is worked, at ~99.9% precision on the auto-accepted matches. The hard column is the deliberately-difficult residual.</p>
 <p><strong>Algorithm-only tiering</strong> (before any review):</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -246,25 +247,25 @@
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">YES (auto-accept)</td>
-<td style="text-align: left;">717</td>
-<td style="text-align: left;">277</td>
+<td style="text-align: left;">712</td>
+<td style="text-align: left;">268</td>
 <td style="text-align: left;">strong name + address, no veto</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MAYBE (review)</td>
-<td style="text-align: left;">123</td>
-<td style="text-align: left;">136</td>
+<td style="text-align: left;">110</td>
+<td style="text-align: left;">134</td>
 <td style="text-align: left;">surfaced for human/LLM confirmation</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">NO (withhold)</td>
-<td style="text-align: left;">144</td>
-<td style="text-align: left;">87</td>
+<td style="text-align: left;">166</td>
+<td style="text-align: left;">98</td>
 <td style="text-align: left;">nothing cleared the review floor</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">No candidates</td>
-<td style="text-align: left;">16</td>
+<td style="text-align: left;">12</td>
 <td style="text-align: left;">2</td>
 <td style="text-align: left;">blocking found nothing</td>
 </tr>
@@ -286,13 +287,13 @@
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">in BMF (matchable)</td>
-<td style="text-align: left;">807</td>
-<td style="text-align: left;">80.7%</td>
+<td style="text-align: left;">812</td>
+<td style="text-align: left;">81.2%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">nonprofit, not in BMF</td>
-<td style="text-align: left;">85</td>
-<td style="text-align: left;">8.5%</td>
+<td style="text-align: left;">83</td>
+<td style="text-align: left;">8.3%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">not a nonprofit (SAM mislabel)</td>
@@ -301,8 +302,8 @@
 </tr>
 <tr class="even">
 <td style="text-align: left;">no match / n.a.</td>
-<td style="text-align: left;">22</td>
-<td style="text-align: left;">2.2%</td>
+<td style="text-align: left;">19</td>
+<td style="text-align: left;">1.9%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">can’t determine</td>
@@ -315,7 +316,69 @@
 </div>
 </div>
 <p>So ~81% of SAM “nonprofit” registrations are matchable to the BMF; the ~19% remainder are correctly <em>not</em> matched — and a NO here can be a <strong>true negative</strong> (the record is not in fact a nonprofit), not a failed match. Two denominators therefore matter: <strong>recall among the linkable ~81%</strong> (~95%), and <strong>yield over the whole population</strong> (~77% of all source orgs receive a correct link).</p>
-</section><section class="level2"><h2 id="the-dataset-files">4. The dataset files<a class="anchor" aria-label="anchor" href="#the-dataset-files"></a>
+<section class="level3"><h3 id="holdout-validation">Holdout validation<a class="anchor" aria-label="anchor" href="#holdout-validation"></a>
+</h3>
+<p>The figures above come from the labels the rules were tuned on. To check them out of sample, the cascade was frozen (commit <code>ffa67cf</code>, before the widened affiliate rule) and run on 1,000 fresh SAM registrations. Eight labelers labeled them without seeing the cascade’s picks; 100 cases were labeled twice, agreeing on 98, and an adjudicator reviewed the 72 where label and cascade disagreed, changing one label. The draw excluded every earlier-labeled entity, foreign addresses and for-profit legal names (LLC, LP), so 89.8% of the holdout is linkable, against 81.2% of the development random sample.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="kable-table">
+<table class="table caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 15%">
+<col style="width: 12%">
+<col style="width: 21%">
+<col style="width: 9%">
+<col style="width: 17%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Reference</th>
+<th style="text-align: left;">Sample</th>
+<th style="text-align: left;">Recall — auto</th>
+<th style="text-align: left;">Recall — auto + review</th>
+<th style="text-align: left;">Precision</th>
+<th style="text-align: left;">Wrong auto-accepts</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NCCS unified BMF</td>
+<td style="text-align: left;">Holdout 1,000</td>
+<td style="text-align: left;">87.2%</td>
+<td style="text-align: left;">93.4%</td>
+<td style="text-align: left;">99.2%</td>
+<td style="text-align: left;">6 of 789</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCCS unified BMF</td>
+<td style="text-align: left;">Dev random 1,000</td>
+<td style="text-align: left;">87.6%</td>
+<td style="text-align: left;">95.3%</td>
+<td style="text-align: left;">99.9%</td>
+<td style="text-align: left;">1 of 712</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">matchdb unified-observed</td>
+<td style="text-align: left;">Holdout 1,000</td>
+<td style="text-align: left;">88.9%</td>
+<td style="text-align: left;">95.7%</td>
+<td style="text-align: left;">99.4%</td>
+<td style="text-align: left;">5 of 803</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">matchdb unified-observed</td>
+<td style="text-align: left;">Dev random 1,000</td>
+<td style="text-align: left;">89.8%</td>
+<td style="text-align: left;">96.7%</td>
+<td style="text-align: left;">99.7%</td>
+<td style="text-align: left;">2 of 731</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Precision held above 99% out of sample, a little below the development figures, as expected once tuning is taken away. Five of the seven distinct wrong auto-accepts confused a foundation or endowment with the organization it supports. The affiliate rule was widened afterwards to hold that shape for review; applied to the holdout it would have caught 3 of the 5 matchdb errors and 2 of the 6 NCCS ones. That figure is descriptive only, because the rule was written with these errors in view: the holdout is no longer a clean test of it, and the next validation needs a new fresh sample.</p>
+</section></section><section class="level2"><h2 id="the-dataset-files">4. The dataset files<a class="anchor" aria-label="anchor" href="#the-dataset-files"></a>
 </h2>
 <div class="cell">
 <div class="cell-output-display">
@@ -363,6 +426,7 @@
 </div>
 </div>
 </div>
+<p>In the package, the ground-truth master ships as <code>npmatch_groundtruth</code> with the 1,000 holdout labels appended (2,502 rows, told apart by <code>tranche</code>). The evaluation frame and the training pairs cover the 1,502 development organizations only.</p>
 <p>The three data frames are three <em>views</em> of the same run: the <strong>ground-truth master</strong> is the label key; the <strong>evaluation frame</strong> joins those labels onto the reviewable top candidates; the <strong>training pairs</strong> are a projection of every scored candidate (features + a boolean <code>label</code>).</p>
 </section><section class="level2"><h2 id="benchmarking-stage-1-classifiers">5. Benchmarking Stage-1 classifiers<a class="anchor" aria-label="anchor" href="#benchmarking-stage-1-classifiers"></a>
 </h2>
@@ -420,7 +484,8 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"npmatch_eval"</span><span class="op">)</span>          <span class="co"># candidate-level evaluation frame + ground truth (2,763 x 150)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"npmatch_groundtruth"</span><span class="op">)</span>   <span class="co"># query-level labels (1,502 x 17)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"npmatch_groundtruth"</span><span class="op">)</span>   <span class="co"># query-level labels, dev + holdout (2,502 x 18)</span></span>
+<span><span class="va">dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">npmatch_groundtruth</span>, <span class="va">tranche</span> <span class="op">==</span> <span class="st">"dev_2026_08"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># full training pairs: fetch from the shared archive</span></span>
 <span><span class="va">path</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/np_fetch.html">np_fetch</a></span><span class="op">(</span><span class="fu"><a href="../reference/np_source_urls.html">np_source_urls</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">url</span><span class="op">[</span><span class="fu"><a href="../reference/np_source_urls.html">np_source_urls</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">key</span> <span class="op">==</span> <span class="st">"training_pairs"</span><span class="op">]</span><span class="op">)</span></span>

@@ -448,6 +448,10 @@ np_compare <- function(query, reference, config = np_config(),
   # carry the reference active flag (unified-BMF option) so the result can be
   # filtered to current-990 matches vs identity-resolution matches downstream
   df$bmf_active <- if (!is.null(reference$active)) reference$active[iy] else NA
+  # matchdb references tag each row's name as legal / dba / observed; carry it so
+  # selection can prefer an EIN's current legal name over another EIN's alias
+  df$variant_class_y <- if (!is.null(reference$variant_class))
+    as.character(reference$variant_class[iy]) else NA_character_
 
   attr(df, "addr_share_min") <- addr_freq$share_min
   attr(df, "addr_unit_coverage_min") <- addr_freq$unit_coverage_min

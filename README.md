@@ -300,11 +300,11 @@ query out of later (looser, costlier) passes once it is resolved (**residual pru
 
 **process:** every rule in `config$rules` runs on every pair; hits accumulate by severity (`;`-separated when more than one fires). A **hard** hit means impossible — `np_select()` drops the pair, so that EIN is out of contention. A **soft** hit means plausible-but-review — the pair stays eligible, and if it is the selected match `np_tier()` caps it at MAYBE.
 
-1. number conflict — disjoint embedded numbers (`Local 32` vs `Local 45`) -> **hard** :: `.np_rule_number()`
+1. number conflict — disjoint embedded numbers (`Local 32` vs `Local 45`), counting a trailing Roman numeral as a number (`Chapter IV` vs `Chapter 5`) -> **hard** :: `.np_rule_number()`
 2. ordinal conflict — `FIRST` vs `SECOND` -> **hard** :: `.np_rule_ordinal()`
 3. direction conflict — `SOUTHWEST` vs `SOUTHEAST` -> **hard** :: `.np_rule_direction()`
 4. for-profit form — query's raw name ends in `LLC` / `LP` / `LLP` / `PLLC` -> **hard** (no exempt org uses these) :: `.np_rule_forprofit()`
-5. affiliate-suffix mismatch — query `X` matched to candidate `X FOUNDATION` on a strong name match -> **soft** (cap at MAYBE) :: `.np_rule_affiliate_suffix()`
+5. affiliate mismatch — query `X` matched to candidate `X FOUNDATION` (or `X CHARITABLE FOUNDATION INC`) on a close name match (`name_key >= 0.85`) -> **soft** (cap at MAYBE) :: `.np_rule_affiliate_suffix()`
 6. government entity — query is a municipality / school district / special district / authority -> **soft** :: `.np_rule_government()`
 7. add `veto` / `veto_reason` (hard) and `veto_soft` / `veto_soft_reason` (soft)
 
@@ -324,9 +324,10 @@ Steps 4 and 6 fold the old Tier-1 legal-form / entity screen into the cascade. `
 
 1. drop hard-vetoed pairs
 2. pick the overall best by combined `score`; when several tie near the top, break the tie by full-name similarity :: `.np_overall_summary()`
-3. also surface the best **name-only** and best **address-only** view (disagreement widens the review set) :: `.np_argmax_by()`
-4. compute the runner-up margin — the lead over the next-best distinct entity
-5. flag near-ties (`n_close`, `tie`) and whether the views agree (`views_agree`)
+3. prefer a current legal name: if the pick matched through a DBA, observed name or inactive EIN and a *different* EIN's active legal name matches at least as well (score at least the MAYBE threshold), move the pick there and flag `overall_primary_swap` (`prefer_primary`) :: `.np_prefer_primary()`
+4. also surface the best **name-only** and best **address-only** view (disagreement widens the review set) :: `.np_argmax_by()`
+5. compute the runner-up margin — the lead over the best score of a *different* EIN
+6. flag near-ties (`n_close`, `tie`) and whether the views agree (`views_agree`)
 
 ## Tier 5 · `np_tier(selection)` — YES / MAYBE / NO
 
@@ -335,6 +336,9 @@ Steps 4 and 6 fold the old Tier-1 legal-form / entity screen into the cascade. `
 1. `score >= yes` -> **YES**; `>= maybe` -> **MAYBE**; else **NO**
 2. demote YES -> MAYBE on a near-tie (`overall_margin < min_margin`) — genuine ambiguity
 3. demote YES -> MAYBE on a soft veto on the selected pair (`affiliate_suffix`, `government_entity`) — never demotes MAYBE to NO
+4. demote YES -> MAYBE on a primary swap (`overall_primary_swap`) — the evidence pointed at two EINs
+5. demote YES -> MAYBE when name similarity is below `corroborate_name_below` (0.90) and the house number does not agree
+6. demote YES -> MAYBE when the picked EIN is inactive and none of its legal names equals the query name (`overall_inactive_inexact`; `hold_inactive_inexact`)
 
 ## Tier 6 · `np_route(tiered)` — hand-off products
 

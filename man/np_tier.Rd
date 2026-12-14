@@ -21,13 +21,21 @@ back the high-scoring matches that are not safe to auto-accept.
 }
 \details{
 The base tier is the score alone: \code{overall_score >= thresholds["yes"]} ->
-YES, \verb{>= thresholds["maybe"]} -> MAYBE, else NO. Two conditions then demote a
-YES to MAYBE:
+YES, \verb{>= thresholds["maybe"]} -> MAYBE, else NO. Five conditions then demote
+a YES to MAYBE:
 \itemize{
 \item a \strong{near-tie} with the runner-up (\code{overall_margin < min_margin}) — genuine
 ambiguity between two reference records that a reviewer must resolve;
 \item a \strong{soft veto} — \code{\link[=np_veto]{np_veto()}} flagged the selected pair with a rule whose
-severity is \code{"soft"}.
+severity is \code{"soft"};
+\item a \strong{primary swap} — \code{\link[=np_select]{np_select()}} moved the pick from another EIN's alias
+or inactive record to this EIN's current legal name
+(\code{overall_primary_swap}; see \code{prefer_primary} in \code{\link[=np_config]{np_config()}});
+\item an \strong{uncorroborated weak name} — the name similarity is below
+\code{corroborate_name_below} and the house number does not agree;
+\item an \strong{inactive pick without its legal name} — the picked EIN is inactive
+and none of its legal names equals the query name
+(\code{overall_inactive_inexact}; see \code{hold_inactive_inexact} in \code{\link[=np_config]{np_config()}}).
 }
 
 View disagreement is \emph{not} a gate: it is a signal that expands the review
@@ -53,9 +61,8 @@ and a soft veto on a pair that was not selected has no effect.
 }
 
 The soft rules in the shipped rule set are \code{affiliate_suffix} (the candidate
-ends in a subordinate-affiliate token — FOUNDATION / ENDOWMENT / AUXILIARY /
-BOOSTERS — that the query name does not carry, on an otherwise strong name
-match) and \code{government_entity} (the query is a municipality, school district,
+carries a subordinate-affiliate word — FOUNDATION / ENDOWMENT / AUXILIARY /
+BOOSTERS — that the query name does not carry, on a close name match) and \code{government_entity} (the query is a municipality, school district,
 or special district). Both mean "plausible, but a human should look". See
 \code{\link[=np_default_rules]{np_default_rules()}} for the full set and the hard rules, and \code{\link[=np_route]{np_route()}}
 for how the reason text is surfaced to reviewers.

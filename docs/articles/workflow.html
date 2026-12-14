@@ -483,7 +483,7 @@ Figure 1
     V --&gt;|"&lt;b&gt;hard&lt;/b&gt;: number · ordinal · direction · for-profit form"| X
     V --&gt; SEL --&gt; T
     T --&gt;|"score ≥ 0.78, margin ≥ 0.05,&lt;br/&gt;no soft veto"| YES["🟢 &lt;b&gt;YES&lt;/b&gt; — auto-accept"]
-    T --&gt;|"0.65 ≤ score &lt; 0.78&lt;br/&gt;or near-tie with runner-up&lt;br/&gt;or &lt;b&gt;soft&lt;/b&gt; veto: affiliate · government"| MAYBE["🟡 &lt;b&gt;MAYBE&lt;/b&gt; — needs a reviewer"]
+    T --&gt;|"0.65 ≤ score &lt; 0.78&lt;br/&gt;or near-tie with runner-up&lt;br/&gt;or &lt;b&gt;soft&lt;/b&gt; veto: affiliate · government&lt;br/&gt;or pick moved off an alias / inactive record&lt;br/&gt;or weak name, house number not agreeing&lt;br/&gt;or inactive pick, no exact legal name"| MAYBE["🟡 &lt;b&gt;MAYBE&lt;/b&gt; — needs a reviewer"]
     T --&gt;|"score &lt; 0.65&lt;br/&gt;or nothing survived"| NO["🔴 &lt;b&gt;NO&lt;/b&gt; — rejected"]
     classDef yes fill:#c7e9c0,stroke:#31a354,color:#111;
     classDef maybe fill:#fee391,stroke:#d95f0e,color:#111;
@@ -557,8 +557,24 @@ Figure 2
 </tbody>
 </table>
 <p>Candidates are scored once and the final <code><a href="../reference/np_select.html">np_select()</a></code> / <code><a href="../reference/np_tier.html">np_tier()</a></code> run over the de-duplicated union, so a match found by a loose pass still competes on equal footing with one found early.</p>
+<p><strong>One record per EIN in the union.</strong> A matchdb reference can hold several records for one EIN (legal-name versions, DBAs, names observed elsewhere), and each pass scores them all. The union keeps one per query and EIN: the record from the earliest pass that found the EIN, and within that pass the first record listed. Keeping each EIN’s <em>best-scoring</em> record instead was tested in December 2026: it gained about half a point of auto recall but added 1–4 wrong auto-accepts on the benchmark, mostly inactive or wrong EINs whose name matched exactly at the same address. With a plain BMF reference there is one record per EIN, and its DBA is compared on that same record.</p>
 <p><strong>The vetoes exist because string similarity is worst exactly where it matters.</strong> “First Presbyterian Church” and “Second Presbyterian Church” are ~95% similar and are two different congregations. No amount of scorer tuning separates them: the one differing token is drowned out by the agreeing ones. The rules encode that token as a constraint on identity instead, and run <em>after</em> scoring so they can override a strong match. Hard vetoes remove the pair; soft vetoes cap it at MAYBE. <code><a href="../reference/np_veto_audit.html">np_veto_audit()</a></code> shows what each rule is firing on.</p>
-<p><strong>Two things demote a YES to MAYBE</strong>: a near-tie with the runner-up (<code>margin &lt; 0.05</code> — genuine ambiguity between two reference records), and a soft veto on the selected pair. A soft veto never pushes a MAYBE down to NO.</p>
+<p>The number veto also reads a trailing Roman numeral as a number, so <code>CHAPTER IV</code> conflicts with <code>CHAPTER 5</code> and <code>LOCAL II</code> with <code>LOCAL 3</code>. Only the last token counts, and a one-word name is never read as a numeral.</p>
+<p><strong>An alias does not outrank a current legal name.</strong> A matchdb reference holds several records per EIN: the legal name, DBAs, and names observed in other sources, some for inactive EINs. When several EINs match a name exactly, the pick can land on one EIN’s alias or inactive record while another EIN’s active legal name matches just as well. <code><a href="../reference/np_select.html">np_select()</a></code> then moves the pick to the EIN with the legal name and records <code>overall_primary_swap</code>; turn this off with <code>np_config(prefer_primary = FALSE)</code>.</p>
+<p><strong>Five things demote a YES to MAYBE:</strong></p>
+<ul>
+<li>
+<strong>a near-tie</strong> with the runner-up (<code>margin &lt; 0.05</code>): genuine ambiguity between two EINs. The runner-up is the best <em>other</em> EIN, so two records of the same EIN are never a tie;</li>
+<li>
+<strong>a soft veto</strong> on the selected pair;</li>
+<li>
+<strong>a primary swap</strong> (above): the evidence pointed at two EINs, so a reviewer confirms which;</li>
+<li>
+<strong>a weak name without a matching house number</strong>: name similarity below 0.90 (<code>np_config(corroborate_name_below =)</code>) is not enough on its own; the street number must agree too;</li>
+<li>
+<strong>an inactive EIN without its own legal name</strong>: the pick is an inactive EIN and none of its legal names equals the query name, so the match ran through an alias or a near name of an organization that has stopped filing (<code>np_config(hold_inactive_inexact = FALSE)</code> turns this off).</li>
+</ul>
+<p>A soft veto never pushes a MAYBE down to NO.</p>
 </section><section class="level3"><h3 id="two-kinds-of-no">Two kinds of NO<a class="anchor" aria-label="anchor" href="#two-kinds-of-no"></a>
 </h3>
 <p>A query for which blocking surfaced <em>nothing at all</em> is written to <code>stage1_no</code> with <code>reason = no_candidates</code> and has no rows in <code>stage1_k_candidates</code>. That is a different failure from a query whose candidates all scored below the floor, and keeping the two separate is what makes blocking recall measurable — the first is a blocking problem, the second a scoring problem, and they are fixed by different work.</p>

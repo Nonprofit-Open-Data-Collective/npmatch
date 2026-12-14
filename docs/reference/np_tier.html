@@ -82,11 +82,19 @@ back the high-scoring matches that are not safe to auto-accept.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The base tier is the score alone: <code>overall_score &gt;= thresholds["yes"]</code> -&gt;
-YES, <code>&gt;= thresholds["maybe"]</code> -&gt; MAYBE, else NO. Two conditions then demote a
-YES to MAYBE:</p><ul><li><p>a <strong>near-tie</strong> with the runner-up (<code>overall_margin &lt; min_margin</code>) — genuine
+YES, <code>&gt;= thresholds["maybe"]</code> -&gt; MAYBE, else NO. Five conditions then demote
+a YES to MAYBE:</p><ul><li><p>a <strong>near-tie</strong> with the runner-up (<code>overall_margin &lt; min_margin</code>) — genuine
 ambiguity between two reference records that a reviewer must resolve;</p></li>
 <li><p>a <strong>soft veto</strong> — <code><a href="np_veto.html">np_veto()</a></code> flagged the selected pair with a rule whose
-severity is <code>"soft"</code>.</p></li>
+severity is <code>"soft"</code>;</p></li>
+<li><p>a <strong>primary swap</strong> — <code><a href="np_select.html">np_select()</a></code> moved the pick from another EIN's alias
+or inactive record to this EIN's current legal name
+(<code>overall_primary_swap</code>; see <code>prefer_primary</code> in <code><a href="np_config.html">np_config()</a></code>);</p></li>
+<li><p>an <strong>uncorroborated weak name</strong> — the name similarity is below
+<code>corroborate_name_below</code> and the house number does not agree;</p></li>
+<li><p>an <strong>inactive pick without its legal name</strong> — the picked EIN is inactive
+and none of its legal names equals the query name
+(<code>overall_inactive_inexact</code>; see <code>hold_inactive_inexact</code> in <code><a href="np_config.html">np_config()</a></code>).</p></li>
 </ul><p>View disagreement is <em>not</em> a gate: it is a signal that expands the review
 candidate list (see <code><a href="np_route.html">np_route()</a></code>), not a reason to demote a clear,
 well-separated match.</p>
@@ -108,9 +116,8 @@ carried onto the selected row as <code>overall_veto_soft</code> /
 the <em>selected</em> pair caps it at MAYBE. It never pushes a MAYBE down to NO,
 and a soft veto on a pair that was not selected has no effect.</p></li>
 </ul><p>The soft rules in the shipped rule set are <code>affiliate_suffix</code> (the candidate
-ends in a subordinate-affiliate token — FOUNDATION / ENDOWMENT / AUXILIARY /
-BOOSTERS — that the query name does not carry, on an otherwise strong name
-match) and <code>government_entity</code> (the query is a municipality, school district,
+carries a subordinate-affiliate word — FOUNDATION / ENDOWMENT / AUXILIARY /
+BOOSTERS — that the query name does not carry, on a close name match) and <code>government_entity</code> (the query is a municipality, school district,
 or special district). Both mean "plausible, but a human should look". See
 <code><a href="np_default_rules.html">np_default_rules()</a></code> for the full set and the hard rules, and <code><a href="np_route.html">np_route()</a></code>
 for how the reason text is surfaced to reviewers.</p>

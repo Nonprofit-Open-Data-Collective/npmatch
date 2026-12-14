@@ -88,7 +88,20 @@ model, where <code>x</code> is the similarity data frame and <code>y</code> is 0
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An <code>np_model</code> object usable as <code>np_score(..., model = )</code>.</p>
+    <p>An <code>np_model</code> object usable as <code>np_score(..., model = )</code>. Alongside
+the fit it carries <code>rank</code>, <code>n_terms</code> and <code>aliased</code> – the terms the fit
+dropped as collinear, empty when there were none. <code>rank</code> and <code>n_terms</code>
+are <code>NA</code> for a custom <code>engine</code> whose object has no <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> method.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>If the fit cannot estimate every term – because a similarity column is
+constant in the labelled set, or two of them carry the same information –
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> drops the collinear ones and the scores quietly stop depending on
+them. <code>np_train()</code> reports that once, naming the dropped terms, with a
+warning of class <code>np_rank_deficient</code>, and records <code>rank</code>, <code>n_terms</code> and
+<code>aliased</code> on the model; <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows them. The class is there so a
+caller who expects the condition can muffle precisely it.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

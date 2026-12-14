@@ -26,9 +26,37 @@
   xor(.np_present(a), .np_present(b))
 }
 
+# A Roman numeral I-XX ending a name key, as an Arabic string ("III" -> "3"),
+# else "". Only the final token is read: the legal suffix is already stripped
+# from name_key, so SACRED HEART VILLAGE III INC ends in III, while a numeral
+# mid-name is far more often a word or an initial than a sequence number.
+.np_roman_values <- c(I = 1, II = 2, III = 3, IV = 4, V = 5, VI = 6, VII = 7,
+                      VIII = 8, IX = 9, X = 10, XI = 11, XII = 12, XIII = 13,
+                      XIV = 14, XV = 15, XVI = 16, XVII = 17, XVIII = 18,
+                      XIX = 19, XX = 20)
+.np_trailing_roman <- function(key) {
+  key <- ifelse(is.na(key), "", toupper(as.character(key)))
+  last <- sub("^.*[[:space:]]", "", trimws(key))
+  # a one-token name ("V", "X") is a name, not a sequence number
+  one_token <- !grepl("[[:space:]]", trimws(key))
+  v <- unname(.np_roman_values[last])
+  out <- ifelse(is.na(v) | one_token, "", as.character(v))
+  out[is.na(out)] <- ""
+  out
+}
+
+# Numbers in the name disagree: CHAPTER 12 vs CHAPTER 14, and (via the trailing
+# Roman numeral) SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I. A Roman
+# numeral joins that side's Arabic numbers, so III vs 3 agrees and III vs 4
+# conflicts. Only both-sided disagreement fires; a number on one side only is
+# not a conflict.
 .np_rule_number <- function(df) {
   a <- strsplit(ifelse(is.na(df$name_nums_x), "", df$name_nums_x), " ")
   b <- strsplit(ifelse(is.na(df$name_nums_y), "", df$name_nums_y), " ")
+  if (!is.null(df$name_key_x) && !is.null(df$name_key_y)) {
+    ra <- .np_trailing_roman(df$name_key_x); rb <- .np_trailing_roman(df$name_key_y)
+    a <- mapply(c, a, ra, SIMPLIFY = FALSE); b <- mapply(c, b, rb, SIMPLIFY = FALSE)
+  }
   mapply(function(x, y) {
     x <- x[nzchar(x)]; y <- y[nzchar(y)]
     length(x) > 0 && length(y) > 0 && length(intersect(x, y)) == 0
@@ -51,12 +79,21 @@
   .np_both_present(a, b) & a != b
 }
 
-# Candidate name ends in a subordinate-affiliate token (FOUNDATION, ENDOWMENT,
-# AUXILIARY, BOOSTERS) that the query name does not carry, on an otherwise strong
-# name match -> soft. When only the affiliate arm is in the reference (its parent
-# org absent) it gets matched to a query that named the parent; route to review
-# instead of auto-accepting. If the query itself carries the token, no conflict.
+# Candidate name carries a subordinate-affiliate word (FOUNDATION, ENDOWMENT,
+# AUXILIARY, BOOSTERS) that the query name does not, on a close name match ->
+# soft. When only the affiliate arm is in the reference (its parent org absent)
+# it gets matched to a query that named the parent; route to review instead of
+# auto-accepting. If the query itself carries the word, no conflict.
+# The word may sit anywhere in the candidate (THE WASTE MANAGEMENT CHARITABLE
+# FOUNDATION, CASCADE MEDICAL CENTER FOUNDATION INC); on the query side a SAM
+# name cut short (MUSEUM OF BLACK JOY FOUN) or run together (ROSSETTI
+# FOUNDATIONFORTHE ARTS) still counts as carrying it.
+# Measured on the 1,502-query labelled set: held 1 wrong auto-accept and no
+# correct one. The reverse direction (query names a foundation, candidate does
+# not) held 2 correct auto-accepts for 1 wrong one, so it is not included.
 .np_affiliate_tokens <- c("FOUNDATION", "ENDOWMENT", "AUXILIARY", "BOOSTERS", "BOOSTER")
+.np_affiliate_rx_ref   <- "(^| )(FOUNDATIONS?|ENDOWMENTS?|AUXILIARY|BOOSTERS?)( |$)"
+.np_affiliate_rx_query <- "(^| )(FOUN[A-Z]*|ENDOW[A-Z]*|AUXIL[A-Z]*|BOOSTER[A-Z]*)( |$)"
 
 .np_rule_affiliate_suffix <- function(df) {
   n <- nrow(df)
@@ -65,15 +102,11 @@
   norm <- function(x) trimws(gsub("\\s+", " ",
             gsub("[^A-Z0-9 ]", " ", toupper(ifelse(is.na(x), "", x)))))
   cy <- norm(ny)
-  lastok <- sub("^.* ", "", cy)                       # last token of candidate
-  cand <- which(lastok %in% .np_affiliate_tokens & grepl(" ", cy) &
-                !is.na(nk) & nk >= 0.95)              # >=2 tokens, strong name match
+  cand <- which(grepl(.np_affiliate_rx_ref, cy) & grepl(" ", cy) &
+                !is.na(nk) & nk >= 0.85)              # >=2 tokens, close name match
   out <- logical(n)
   if (!length(cand)) return(out)
-  qx <- norm(nx[cand]); lo <- lastok[cand]
-  # query does NOT already contain that affiliate token as a whole word
-  qhas <- mapply(function(l, x) grepl(paste0("(^| )", l, "( |$)"), x), lo, qx)
-  out[cand] <- !qhas
+  out[cand] <- !grepl(.np_affiliate_rx_query, norm(nx[cand]))
   out
 }
 
@@ -148,7 +181,10 @@
 #'   \item{`number_conflict` (hard)}{Both names carry embedded digit tokens and
 #'     the two sets are disjoint — "Local 32" vs "Local 45", VFW Post 1234 vs
 #'     Post 5678. Chapter/local/post/district numbers are identifiers, so a
-#'     disjoint pair is a different unit of the same parent, not a typo.}
+#'     disjoint pair is a different unit of the same parent, not a typo. A
+#'     Roman numeral I–XX ending the name key counts as that side's number, so
+#'     SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I conflicts and III vs 3
+#'     agrees; a one-word name ("V") is never read as a numeral.}
 #'   \item{`ordinal_conflict` (hard)}{Ordinal markers present on both sides and
 #'     disagreeing — "First Baptist" vs "Second Baptist". Matched on canonical
 #'     rank, so FIRST and 1ST are the same marker.}
@@ -161,10 +197,11 @@
 #'     forms are not used by exempt organizations, so the query is not the BMF
 #'     record it resembles. Reads `name_raw_x` because normalization strips the
 #'     legal suffix out of `name_key`.}
-#'   \item{`affiliate_suffix` (soft)}{The candidate's last token is a
+#'   \item{`affiliate_suffix` (soft)}{The candidate name carries a
 #'     subordinate-affiliate word — FOUNDATION, ENDOWMENT, AUXILIARY, BOOSTERS,
-#'     BOOSTER — that the query name does not carry, on an otherwise strong name
-#'     match (`name_key >= 0.95`). Query "Rend Lake College" matched to "Rend
+#'     BOOSTER — anywhere (ahead of a trailing INC as well), that the query name
+#'     does not carry, on a close name match (`name_key >= 0.85`). A query name
+#'     cut short or run together (FOUN, FOUNDATIONFORTHE) still carries it. Query "Rend Lake College" matched to "Rend
 #'     Lake College Foundation": the parent is absent from the reference and its
 #'     fundraising arm absorbed the match. Often the right EIN in practice, so
 #'     it is routed to review rather than rejected. If the query itself carries
@@ -228,7 +265,7 @@ np_default_rules <- function() {
             "Directional markers disagree (SOUTHWEST vs SOUTHEAST ...)",
             .np_rule_direction, severity = "hard"),
     np_rule("affiliate_suffix",
-            "Candidate carries a subordinate-affiliate suffix the query lacks (FOUNDATION/ENDOWMENT/AUXILIARY/BOOSTERS)",
+            "Candidate carries a subordinate-affiliate word the query lacks (FOUNDATION/ENDOWMENT/AUXILIARY/BOOSTERS)",
             .np_rule_affiliate_suffix, severity = "soft"),
     np_rule("forprofit_form",
             "Query legal name ends in a for-profit form (LLC/LP/LLP/PLLC)",
