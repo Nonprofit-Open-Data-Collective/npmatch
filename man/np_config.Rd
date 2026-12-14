@@ -26,7 +26,8 @@ np_config(
   geo_weights = np_default_geo_weights(),
   name_geo = c(name = 0.6, geo = 0.4),
   prefer_primary = TRUE,
-  corroborate_name_below = 0.9
+  corroborate_name_below = 0.9,
+  hold_inactive_inexact = TRUE
 )
 }
 \arguments{
@@ -131,6 +132,11 @@ Default \code{TRUE}.}
 value is held at MAYBE unless the house number also agrees
 (\code{geo_stnum == 1}). Token-overlap matches below 0.90 were the source of
 most wrong auto-accepts (dev/TOKEN-STATE-PRECISION.md). \code{NULL} disables.}
+
+\item{hold_inactive_inexact}{Hold a YES at MAYBE when the picked EIN is
+inactive (\code{bmf_active = FALSE} on every matched row) and none of its legal
+names equals the query name (\code{overall_inactive_inexact}). A reference with
+no active flag is unaffected. Default \code{TRUE}.}
 }
 \value{
 An object of class \code{np_config}.

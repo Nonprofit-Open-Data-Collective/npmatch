@@ -558,7 +558,7 @@ name matches just as well. `np_select()` then moves the pick to the EIN with the
 legal name and records `overall_primary_swap`; turn this off with
 `np_config(prefer_primary = FALSE)`.
 
-**Four things demote a YES to MAYBE:**
+**Five things demote a YES to MAYBE:**
 
 - **a near-tie** with the runner-up (`margin < 0.05`): genuine ambiguity between
   two EINs. The runner-up is the best *other* EIN, so two records of the same
@@ -568,7 +568,11 @@ legal name and records `overall_primary_swap`; turn this off with
   confirms which;
 - **a weak name without a matching house number**: name similarity below 0.90
   (`np_config(corroborate_name_below =)`) is not enough on its own; the street
-  number must agree too.
+  number must agree too;
+- **an inactive EIN without its own legal name**: the pick is an inactive EIN
+  and none of its legal names equals the query name, so the match ran through
+  an alias or a near name of an organization that has stopped filing
+  (`np_config(hold_inactive_inexact = FALSE)` turns this off).
 
 A soft veto never pushes a MAYBE down to NO.
 

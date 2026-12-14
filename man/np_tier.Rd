@@ -21,7 +21,7 @@ back the high-scoring matches that are not safe to auto-accept.
 }
 \details{
 The base tier is the score alone: \code{overall_score >= thresholds["yes"]} ->
-YES, \verb{>= thresholds["maybe"]} -> MAYBE, else NO. Four conditions then demote
+YES, \verb{>= thresholds["maybe"]} -> MAYBE, else NO. Five conditions then demote
 a YES to MAYBE:
 \itemize{
 \item a \strong{near-tie} with the runner-up (\code{overall_margin < min_margin}) — genuine
@@ -32,7 +32,10 @@ severity is \code{"soft"};
 or inactive record to this EIN's current legal name
 (\code{overall_primary_swap}; see \code{prefer_primary} in \code{\link[=np_config]{np_config()}});
 \item an \strong{uncorroborated weak name} — the name similarity is below
-\code{corroborate_name_below} and the house number does not agree.
+\code{corroborate_name_below} and the house number does not agree;
+\item an \strong{inactive pick without its legal name} — the picked EIN is inactive
+and none of its legal names equals the query name
+(\code{overall_inactive_inexact}; see \code{hold_inactive_inexact} in \code{\link[=np_config]{np_config()}}).
 }
 
 View disagreement is \emph{not} a gate: it is a signal that expands the review

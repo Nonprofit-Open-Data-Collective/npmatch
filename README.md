@@ -338,6 +338,7 @@ Steps 4 and 6 fold the old Tier-1 legal-form / entity screen into the cascade. `
 3. demote YES -> MAYBE on a soft veto on the selected pair (`affiliate_suffix`, `government_entity`) — never demotes MAYBE to NO
 4. demote YES -> MAYBE on a primary swap (`overall_primary_swap`) — the evidence pointed at two EINs
 5. demote YES -> MAYBE when name similarity is below `corroborate_name_below` (0.90) and the house number does not agree
+6. demote YES -> MAYBE when the picked EIN is inactive and none of its legal names equals the query name (`overall_inactive_inexact`; `hold_inactive_inexact`)
 
 ## Tier 6 · `np_route(tiered)` — hand-off products
 

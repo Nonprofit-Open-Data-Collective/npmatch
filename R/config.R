@@ -126,6 +126,10 @@ np_geo_profiles <- function() {
 #'   value is held at MAYBE unless the house number also agrees
 #'   (`geo_stnum == 1`). Token-overlap matches below 0.90 were the source of
 #'   most wrong auto-accepts (dev/TOKEN-STATE-PRECISION.md). `NULL` disables.
+#' @param hold_inactive_inexact Hold a YES at MAYBE when the picked EIN is
+#'   inactive (`bmf_active = FALSE` on every matched row) and none of its legal
+#'   names equals the query name (`overall_inactive_inexact`). A reference with
+#'   no active flag is unaffected. Default `TRUE`.
 #' @param name_geo Named numeric `c(name=, geo=)` splitting the hierarchical
 #'   score between the name and the geo sub-score. Should sum to 1.
 #' @return An object of class `np_config`.
@@ -148,7 +152,8 @@ np_config <- function(weights    = np_default_weights(),
                       geo_weights = np_default_geo_weights(),
                       name_geo = c(name = 0.6, geo = 0.4),
                       prefer_primary = TRUE,
-                      corroborate_name_below = 0.90) {
+                      corroborate_name_below = 0.90,
+                      hold_inactive_inexact = TRUE) {
   stopifnot(all(c("yes", "maybe") %in% names(thresholds)))
   if (!is.null(jw_p)) {
     stopifnot(is.numeric(jw_p), length(jw_p) == 1L, jw_p >= 0, jw_p <= 0.25)
@@ -180,7 +185,8 @@ np_config <- function(weights    = np_default_weights(),
       geo_weights     = geo_weights,
       name_geo        = name_geo,
       prefer_primary  = prefer_primary,
-      corroborate_name_below = corroborate_name_below
+      corroborate_name_below = corroborate_name_below,
+      hold_inactive_inexact = hold_inactive_inexact
     ),
     class = "np_config"
   )

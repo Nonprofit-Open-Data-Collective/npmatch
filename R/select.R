@@ -105,6 +105,28 @@
   list(row = ov_row, swapped = swapped)
 }
 
+# Flag an overall pick whose EIN is inactive and has no legal name that equals
+# the query name. Only the pick EIN's rows that were paired with the query are
+# seen: every row must carry `bmf_active = FALSE` (a reference without the flag
+# never fires), and none may be a main legal name with name similarity 1.
+# Measured on the 1,502-query labelled set (matchdb unified-observed): on top of
+# prefer_primary it held 2 auto-accepts, both wrong, and no correct one.
+.np_inactive_inexact <- function(df, ov_row) {
+  out <- rep(FALSE, length(ov_row))
+  if (!length(ov_row) || is.null(df$bmf_active) || is.null(df$.ein)) return(out)
+  vc  <- as.character(.np_col(df, "variant_class_y"))
+  ver <- toupper(as.character(.np_col(df, "name_ver_y")))
+  act <- as.logical(df$bmf_active)
+  legal_exact <- (is.na(vc) | vc == "legal") & (is.na(ver) | ver == "MAIN") &
+    !is.na(df$name_sim) & df$name_sim >= 1 - 1e-9
+  key  <- paste(df$.id, df$.ein, sep = "\r")
+  pk   <- key[ov_row]
+  rows <- key %in% pk
+  inact <- tapply(!is.na(act[rows]) & !act[rows], key[rows], all)
+  exact <- tapply(legal_exact[rows], key[rows], any)
+  as.vector(inact[pk] %in% TRUE & !(exact[pk] %in% TRUE))
+}
+
 # Enumerate review/training candidates per query: the top-k by score plus the
 # best name-only and best address-only pairs (the loosened views). Hard-vetoed
 # pairs are dropped. Returns one tidy row per (.id, .ein) with display values,
@@ -227,6 +249,9 @@ np_select <- function(pairs, config = np_config(), include_vetoed = FALSE) {
   out$overall_veto_reason <- g(ov, "veto_soft_reason", ids)
   out$overall_geo_stnum <- g(ov, "geo_stnum", ids)
   out$overall_primary_swap <- osum$primary_swap[match(ids, osum$.id)] %in% TRUE
+  out$overall_inactive_inexact <- if (nrow(df) && !isFALSE(config$hold_inactive_inexact))
+    .np_inactive_inexact(df, osum$ov_row)[match(ids, osum$.id)] %in% TRUE else
+    rep(FALSE, length(ids))
 
   # runner-up margin: how far the best pick leads the next-best distinct entity.
   # A large margin = one clear winner; a small margin = genuine ambiguity.

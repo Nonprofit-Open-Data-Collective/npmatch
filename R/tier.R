@@ -5,7 +5,7 @@
 #'
 #' @details
 #' The base tier is the score alone: `overall_score >= thresholds["yes"]` ->
-#' YES, `>= thresholds["maybe"]` -> MAYBE, else NO. Four conditions then demote
+#' YES, `>= thresholds["maybe"]` -> MAYBE, else NO. Five conditions then demote
 #' a YES to MAYBE:
 #'
 #' * a **near-tie** with the runner-up (`overall_margin < min_margin`) — genuine
@@ -16,7 +16,10 @@
 #'   or inactive record to this EIN's current legal name
 #'   (`overall_primary_swap`; see `prefer_primary` in [np_config()]);
 #' * an **uncorroborated weak name** — the name similarity is below
-#'   `corroborate_name_below` and the house number does not agree.
+#'   `corroborate_name_below` and the house number does not agree;
+#' * an **inactive pick without its legal name** — the picked EIN is inactive
+#'   and none of its legal names equals the query name
+#'   (`overall_inactive_inexact`; see `hold_inactive_inexact` in [np_config()]).
 #'
 #' View disagreement is *not* a gate: it is a signal that expands the review
 #' candidate list (see [np_route()]), not a reason to demote a clear,
@@ -88,6 +91,11 @@ np_tier <- function(selection, config = np_config()) {
     if (is.null(st)) st <- rep(NA_real_, length(ns))
     weak <- !is.na(ns) & ns < cb & !(st %in% 1)
     tier[tier == "YES" & weak] <- "MAYBE"
+  }
+
+  # hold back an inactive EIN that did not match on one of its own legal names
+  if (!is.null(selection$overall_inactive_inexact)) {
+    tier[tier == "YES" & selection$overall_inactive_inexact %in% TRUE] <- "MAYBE"
   }
 
   selection$decision_score <- s
