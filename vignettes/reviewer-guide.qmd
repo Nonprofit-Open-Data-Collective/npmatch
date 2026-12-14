@@ -259,13 +259,13 @@ flowchart TD
     A["<b>All source orgs</b><br/>n = 1,502"]
     A --> Y["🟢 <b>YES</b> · 65.5%<br/>auto-accept<br/>99.7% correct · 0.3% wrong EIN"]
     A --> M["🟡 <b>MAYBE</b> · 16.0%<br/>→ Stage 2 review"]
-    A --> N["🔴 <b>NO</b> · 18.5%<br/>86.3% correct reject · 13.7% false-neg."]
+    A --> N["🔴 <b>NO</b> · 18.5%<br/>86.7% correct reject · 13.3% false-neg."]
     M --> M1["Pick is the match<br/>55%"]
-    M --> M2["No match<br/>26%"]
-    M --> M3["A different EIN is right<br/>19%"]
+    M --> M2["No match<br/>25%"]
+    M --> M3["A different EIN is right<br/>20%"]
     N --> N1["Not a nonprofit<br/>44%"]
     N --> N2["Not in the IRS file<br/>30%"]
-    N --> N3["False negative<br/>14%"]
+    N --> N3["False negative<br/>13%"]
     N --> N4["Undetermined<br/>12%"]
     classDef yes fill:#c7e9c0,stroke:#31a354,color:#111;
     classDef maybe fill:#fee391,stroke:#d95f0e,color:#111;
@@ -345,8 +345,8 @@ distinctive words **and** an address —
   government-entity rule now routes most of these to MAYBE.)*
 
 ### **MAYBE — "a match likely exists; please review"** · the review tier
-Of everything sent to MAYBE, **74% have a real match**: for 55% it is the
-algorithm's pick, for 19% a different EIN. The other 26% have no match.
+Of everything sent to MAYBE, **75% have a real match**: for 55% it is the
+algorithm's pick, for 20% a different EIN. The other 25% have no match.
 Combined with YES, the correct EIN is the pick for **92.8% of all true
 matches**. *Why a case lands here, not in YES:*
 

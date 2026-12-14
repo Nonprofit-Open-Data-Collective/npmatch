@@ -103,8 +103,8 @@ data.frame(
   Metric = c("Linkable orgs", "Non-linkable orgs", "Recall — auto (YES only)",
              "Recall — auto + review", "Precision (YES picks correct)",
              "Auto-accept false positives"),
-  `Random (n=1,000)` = c("813", "187", "87.5%", "95.2%", "99.7%", "2"),
-  `Hard (n=502)`     = c("386", "116", "69.9%", "87.8%", "99.6%", "1"),
+  `Random (n=1,000)` = c("812", "188", "87.6%", "95.3%", "99.7%", "2"),
+  `Hard (n=502)`     = c("387", "115", "69.8%", "87.6%", "99.6%", "1"),
   `All (n=1,502)`    = c("1,199", "303", "81.8%", "92.8%", "99.7%", "3"),
   check.names = FALSE)
 ```
@@ -133,8 +133,8 @@ sample:
 data.frame(
   `Outcome class` = c("in BMF (matchable)", "nonprofit, not in BMF",
                       "not a nonprofit (SAM mislabel)", "no match / n.a.", "can't determine"),
-  Random = c("813", "83", "65", "19", "20"),
-  Share  = c("81.3%", "8.3%", "6.5%", "1.9%", "2.0%"),
+  Random = c("812", "83", "65", "19", "21"),
+  Share  = c("81.2%", "8.3%", "6.5%", "1.9%", "2.1%"),
   check.names = FALSE)
 ```
 
