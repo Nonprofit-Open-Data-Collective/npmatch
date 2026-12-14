@@ -16,7 +16,8 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-*A hand-labeled benchmark of 1,502 organizations linking the SAM/USASpending
+*A hand-labeled benchmark of 1,502 organizations, plus a 1,000-organization
+blind holdout, linking the SAM/USASpending
 nonprofit registry to the IRS Business Master File — how it was built, how the
 matcher performs on it, and how to use it to train and benchmark Stage-1
 classifiers or drive an LLM review loop.*
@@ -38,6 +39,13 @@ hand-labeled a benchmark of **1,502 source organizations**:
 The benchmark does triple duty: a **validation set** for the matcher, a
 **training set** for Stage-1 (name/address) classifier models, and a **demo
 corpus** for exploring the package.
+
+The matcher's rules were tuned against these 1,502 labels, so they are a
+*development* set. A second tranche of **1,000 holdout organizations**, drawn
+fresh and labeled blind in December 2026 after the cascade was frozen, measures
+performance out of sample (see "Holdout validation" below). Both tranches ship
+in `npmatch_groundtruth`, separated by its `tranche` column (`"dev_2026_08"`
+and `"holdout_2026_12"`); report them separately.
 
 ## 2. How the dataset was built
 
@@ -144,6 +152,37 @@ remainder are correctly *not* matched — and a NO here can be a **true negative
 therefore matter: **recall among the linkable ~81%** (~95%), and **yield over the
 whole population** (~77% of all source orgs receive a correct link).
 
+### Holdout validation
+
+The figures above come from the labels the rules were tuned on. To check them
+out of sample, the cascade was frozen (commit `ffa67cf`, before the widened
+affiliate rule) and run on 1,000 fresh SAM registrations. Eight labelers
+labeled them without seeing the cascade's picks; 100 cases were labeled twice,
+agreeing on 98, and an adjudicator reviewed the 72 where label and cascade
+disagreed, changing one label. The draw excluded every earlier-labeled entity,
+foreign addresses and for-profit legal names (LLC, LP), so 89.8% of the holdout
+is linkable, against 81.2% of the development random sample.
+
+```{r}
+data.frame(
+  Reference = c("NCCS unified BMF", "NCCS unified BMF", "matchdb unified-observed", "matchdb unified-observed"),
+  Sample = c("Holdout 1,000", "Dev random 1,000", "Holdout 1,000", "Dev random 1,000"),
+  `Recall — auto` = c("87.2%", "87.6%", "88.9%", "89.8%"),
+  `Recall — auto + review` = c("93.4%", "95.3%", "95.7%", "96.7%"),
+  Precision = c("99.2%", "99.9%", "99.4%", "99.7%"),
+  `Wrong auto-accepts` = c("6 of 789", "1 of 712", "5 of 803", "2 of 731"),
+  check.names = FALSE)
+```
+
+Precision held above 99% out of sample, a little below the development
+figures, as expected once tuning is taken away. Five of the seven distinct
+wrong auto-accepts confused a foundation or endowment with the organization it
+supports. The affiliate rule was widened afterwards to hold that shape for
+review; applied to the holdout it would have caught 3 of the 5 matchdb errors
+and 2 of the 6 NCCS ones. That figure is descriptive only, because the rule was
+written with these errors in view: the holdout is no longer a clean test of
+it, and the next validation needs a new fresh sample.
+
 ## 4. The dataset files
 
 ```{r}
@@ -158,6 +197,11 @@ data.frame(
                   "Column dictionary for the evaluation frame."),
   check.names = FALSE)
 ```
+
+In the package, the ground-truth master ships as `npmatch_groundtruth` with
+the 1,000 holdout labels appended (2,502 rows, told apart by `tranche`). The
+evaluation frame and the training pairs cover the 1,502 development
+organizations only.
 
 The three data frames are three *views* of the same run: the **ground-truth
 master** is the label key; the **evaluation frame** joins those labels onto the
@@ -262,7 +306,8 @@ so they are fetched from the shared data archive on demand.
 #| echo: true
 #| eval: false
 data("npmatch_eval")          # candidate-level evaluation frame + ground truth (2,763 x 150)
-data("npmatch_groundtruth")   # query-level labels (1,502 x 17)
+data("npmatch_groundtruth")   # query-level labels, dev + holdout (2,502 x 18)
+dev <- subset(npmatch_groundtruth, tranche == "dev_2026_08")
 
 # full training pairs: fetch from the shared archive
 path  <- np_fetch(np_source_urls()$url[np_source_urls()$key == "training_pairs"])

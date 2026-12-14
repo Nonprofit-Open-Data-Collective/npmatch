@@ -242,12 +242,13 @@ MAYBE:
 ```{r population}
 # counted from the shipped benchmark rather than transcribed, so this table
 # cannot drift out of step with the labels
+dev <- npmatch_groundtruth[npmatch_groundtruth$tranche == "dev_2026_08", ]
 lbl <- c(in_bmf_match         = "Linkable nonprofit — a findable IRS record exists",
          nonprofit_not_in_bmf = "Nonprofit, but not in the active IRS file",
          not_a_nonprofit      = "Not a nonprofit (government / for-profit / person)",
          no_match_or_na       = "No match, not otherwise classifiable",
          cant_determine       = "Undetermined")
-n   <- table(factor(npmatch_groundtruth$gt_outcome_class, names(lbl)))
+n   <- table(factor(dev$gt_outcome_class, names(lbl)))
 
 data.frame(`Ground-truth category` = unname(lbl), Count = as.integer(n),
   Share = sprintf("%.0f%%", 100 * as.integer(n) / sum(n)), check.names = FALSE)
@@ -312,10 +313,10 @@ data.frame(
   Value = c("92.7%", "~85%"),
   `Out of` = c(
     sprintf("nonprofits with a findable IRS record (%s)",
-            format(sum(npmatch_groundtruth$gt_outcome_class == "in_bmf_match"),
+            format(sum(dev$gt_outcome_class == "in_bmf_match"),
                    big.mark = ",")),
     sprintf("all nonprofits, incl. those absent from the file (%s)",
-            format(sum(npmatch_groundtruth$gt_outcome_class %in%
+            format(sum(dev$gt_outcome_class %in%
                          c("in_bmf_match", "nonprofit_not_in_bmf")),
                    big.mark = ","))),
   Note = c("measures the algorithm itself",

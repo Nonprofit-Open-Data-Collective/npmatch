@@ -3,56 +3,76 @@
 \docType{data}
 \name{npmatch_groundtruth}
 \alias{npmatch_groundtruth}
-\title{npmatch ground-truth master (1,502-org benchmark)}
+\title{npmatch ground-truth labels (development benchmark + holdout)}
 \format{
-A data frame with 1,502 rows and 17 columns:
+A data frame with 2,502 rows and 18 columns:
 \describe{
 \item{uei}{Source (SAM) Unique Entity ID.}
-\item{sample_type}{\code{"random"} (1,000 representative) or \code{"hard"} (502 oversampled).}
+\item{tranche}{\code{"dev_2026_08"} or \code{"holdout_2026_12"}; see above.}
+\item{sample_type}{\code{"random"} (1,000 representative) or \code{"hard"} (502
+oversampled) in the dev tranche; \code{"random_screened"} in the holdout.}
 \item{sam_name}{Source organization legal name.}
 \item{gt_is_match}{\code{TRUE} if a correct BMF EIN exists.}
 \item{gt_outcome_class}{\code{in_bmf_match} / \code{nonprofit_not_in_bmf} /
 \code{not_a_nonprofit} / \code{no_match_or_na} / \code{cant_determine}.}
 \item{gt_ein}{The correct EIN (may be an inactive-BMF or externally-collected EIN).}
-\item{gt_ein_in_bmf, gt_ein_bmf_active}{Whether \code{gt_ein} is in the BMF, and active.}
-\item{gt_method, gt_confidence, gt_notes}{How the label was determined, confidence, and notes.}
-
+\item{gt_ein_in_bmf, gt_ein_bmf_active}{Whether \code{gt_ein} is in the BMF, and
+active; \code{gt_ein_bmf_active} is \code{NA} where the EIN is not in the BMF.}
+\item{gt_method, gt_confidence, gt_notes}{How the label was determined,
+confidence, and notes. \code{gt_method} is \code{"blind_label"} throughout the
+holdout, whose \code{gt_notes} carry the labeler's evidence.}
 \item{gt_method_detail}{Finer sub-tag on \code{gt_method} - for example
-\code{match:cross_state?}, \code{nonprofit_not_in_bmf:inactive},
-\code{not_a_nonprofit:for_profit} or \code{screen:name}. Empty string where no
+\verb{match:cross_state?}, \code{nonprofit_not_in_bmf:inactive},
+\code{not_a_nonprofit:for_profit} or \code{screen:name}. In the holdout:
+\code{double_labeled} (labeled independently twice and agreed),
+\code{double_labeled:settled}, \code{adjudicated:kept} or \code{adjudicated:changed}
+(reviewed because label and cascade disagreed). Empty string where no
 sub-tag applies, which is most rows.}
-
 \item{screen_active}{Whether the EIN found by the tier-1 BMF screen was
 active in the BMF. \code{NA} wherever that screen produced no EIN, which is
-always the case for \code{gt_method == "algo_auto"}.}
-
+always the case for \code{gt_method == "algo_auto"} and for the holdout.}
 \item{algo_tier_at_label}{The tier the matching algorithm assigned at the
 time the label was made: \code{"YES"}, \code{"MAYBE"}, \code{"NO"}, or \code{"ZERO_CAND"}
 when blocking surfaced no candidate at all. A frozen snapshot, so it
-does not move when the algorithm changes.}
-
+does not move when the algorithm changes. For the holdout it is the
+frozen cascade (commit \code{ffa67cf}) run against the NCCS unified BMF.}
 \item{algo_pick_ein_at_label}{The EIN the algorithm picked at that same
 moment, hyphenated as in \code{gt_ein}; empty string for exactly the
 \code{"ZERO_CAND"} rows. Compare against \code{gt_ein} to see where the
 algorithm was right.}
-
-\item{labeled_by}{Provenance of the label. One value across this
-release: \code{"claude_judge + web/propublica + tier1_screen"}.}
-
-\item{label_date}{Date the label was assigned, as a character string
-(\code{"2026-08-05"} throughout this release).}
+\item{labeled_by}{Provenance of the label.}
+\item{label_date}{Date the label was assigned, as a character string.}
 }
 }
 \source{
-See \code{vignette("training-dataset", package = "npmatch")}.
+Built by \code{dev/build-groundtruth.R}. See
+\code{vignette("training-dataset", package = "npmatch")}.
 }
 \usage{
 npmatch_groundtruth
 }
 \description{
-Query-level ground-truth labels for the benchmark: one row per source
-organization. This is the archival label key — the training/validation target
-that the evaluation frame joins onto.
+Query-level ground-truth labels: one row per source organization. This is
+the archival label key, the training/validation target that the evaluation
+frame joins onto. It holds two tranches, told apart by \code{tranche}:
+}
+\details{
+\itemize{
+\item \code{"dev_2026_08"} (1,502 rows): the development benchmark, 1,000 random and
+502 oversampled hard cases, labeled in August 2026 and corrected in
+December 2026 (\code{gt_method == "relabel_2026_12"}). The cascade's rules were
+tuned against these labels, and \link{npmatch_eval} covers exactly these rows.
+\item \code{"holdout_2026_12"} (1,000 rows): fresh SAM registrations labeled blind in
+December 2026 to validate the cascade after it was frozen. The labelers
+never saw the cascade's picks. Drawn at random from the May 2026 SAM
+nonprofit extract after removing earlier-labeled entities, foreign
+addresses and for-profit legal names (LLC, LP and similar).
+}
+
+Report performance on the tranches separately. Once any rule is tuned with
+the holdout's errors in view (the widened \code{affiliate_suffix} rule was), the
+holdout is no longer a clean out-of-sample test of that rule; a further
+validation needs a new fresh sample.
 }
 \seealso{
 \link{npmatch_eval}

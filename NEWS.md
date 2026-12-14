@@ -97,6 +97,36 @@
   veto rules changed, so `attr(pairs, "cmp_cols")` and stored models are
   untouched.
 
+## Fewer wrong auto-accepts, and a blind holdout
+
+* **More cases held for review instead of auto-accepted.** Four changes demote
+  a YES to MAYBE.
+  * `prefer_primary` (default `TRUE`): when the pick matched through a DBA,
+    observed name or inactive EIN and another EIN's active legal name matches
+    at least as well, `np_select()` moves the pick to that EIN and the tier
+    holds it for review. This is the one change that can alter the pick. The
+    runner-up margin now compares distinct EINs only.
+  * `corroborate_name_below` (default `0.90`): a YES on a weaker name match
+    needs the house number to agree.
+  * `hold_inactive_inexact` (default `TRUE`): an inactive EIN is not
+    auto-accepted unless one of its own legal names equals the query's.
+  * The `affiliate_suffix` soft veto now finds FOUNDATION, ENDOWMENT,
+    AUXILIARY or BOOSTERS anywhere in the candidate name (a trailing INC no
+    longer hides it), and fires from a name similarity of 0.85 instead of 0.95.
+* **The number veto reads a trailing Roman numeral as a number**, so SACRED HEART VILLAGE III
+  and SACRED HEART VILLAGE I conflict.
+* **Effect on the 1,502 development cases** (NCCS unified BMF): wrong
+  auto-accepts 3 → 1 of 980, at 81.7% automatic and 92.7% auto + review recall.
+* **`npmatch_groundtruth` now holds two tranches**, told apart by a new
+  `tranche` column:
+  * the 1,502 development labels, now with the December 2026 corrections;
+  * 1,000 holdout labels, drawn fresh and labeled blind after the cascade was
+    frozen.
+  On the holdout the frozen cascade auto-accepted at 99.2% precision on the
+  NCCS reference (6 wrong of 789) and 99.4% on matchdb (5 of 803). It is now
+  2,502 rows and 18 columns. `npmatch_eval` keeps its candidates; its `gt_*`
+  columns and `is_gt_ein` now carry the corrected labels.
+
 ## Normalizer provenance names its release
 
 A signature is opaque on purpose, which makes a bare hash in a provenance file

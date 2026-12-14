@@ -29,6 +29,11 @@ trail, imported BMF context (\verb{BMF_*}) and SAM context (\verb{SAM_*}), and t
 ground-truth columns (\verb{gt_*}). Every column is described in
 \code{vignette("training-dataset", package = "npmatch")} and the field-level
 \code{vignette("candidate-evaluation-frame", package = "npmatch")}.
+
+It covers the development tranche of \link{npmatch_groundtruth} only
+(\code{tranche == "dev_2026_08"}). Its \verb{gt_*} columns and \code{is_gt_ein} carry the
+labels as corrected in December 2026; the candidates and their features are
+unchanged from the frame's original build.
 }
 \seealso{
 \link{npmatch_groundtruth}
