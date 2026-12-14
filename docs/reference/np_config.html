@@ -88,7 +88,10 @@ normalised internally.</p>
 <span>  substring_p <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rules <span class="op">=</span> <span class="fu"><a href="np_default_rules.html">np_default_rules</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  geo_weights <span class="op">=</span> <span class="fu"><a href="np_default_geo_weights.html">np_default_geo_weights</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  name_geo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>name <span class="op">=</span> <span class="fl">0.6</span>, geo <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span>
+<span>  name_geo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>name <span class="op">=</span> <span class="fl">0.6</span>, geo <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span>,</span>
+<span>  prefer_primary <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  corroborate_name_below <span class="op">=</span> <span class="fl">0.9</span>,</span>
+<span>  hold_inactive_inexact <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -219,6 +222,30 @@ user-extended version).</p></dd>
 <dt id="arg-name-geo">name_geo<a class="anchor" aria-label="anchor" href="#arg-name-geo"></a></dt>
 <dd><p>Named numeric <code>c(name=, geo=)</code> splitting the hierarchical
 score between the name and the geo sub-score. Should sum to 1.</p></dd>
+
+
+<dt id="arg-prefer-primary">prefer_primary<a class="anchor" aria-label="anchor" href="#arg-prefer-primary"></a></dt>
+<dd><p>When the overall pick matched through a secondary
+record – a DBA or observed (alias) name, or an inactive EIN – and another
+candidate EIN's active legal name matches at least as well by name and
+scores at least <code>thresholds["maybe"]</code>, pick that EIN instead and hold the
+query at MAYBE (<code>overall_primary_swap</code>). An alias should not outrank an
+organisation's own current name; the two are a name tie a reviewer settles.
+Default <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-corroborate-name-below">corroborate_name_below<a class="anchor" aria-label="anchor" href="#arg-corroborate-name-below"></a></dt>
+<dd><p>A YES whose name similarity is below this
+value is held at MAYBE unless the house number also agrees
+(<code>geo_stnum == 1</code>). Token-overlap matches below 0.90 were the source of
+most wrong auto-accepts (dev/TOKEN-STATE-PRECISION.md). <code>NULL</code> disables.</p></dd>
+
+
+<dt id="arg-hold-inactive-inexact">hold_inactive_inexact<a class="anchor" aria-label="anchor" href="#arg-hold-inactive-inexact"></a></dt>
+<dd><p>Hold a YES at MAYBE when the picked EIN is
+inactive (<code>bmf_active = FALSE</code> on every matched row) and none of its legal
+names equals the query name (<code>overall_inactive_inexact</code>). A reference with
+no active flag is unaffected. Default <code>TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

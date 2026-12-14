@@ -106,23 +106,23 @@
 <col width="33%">
 <col width="33%">
 </colgroup>
-<thead><tr>
+<thead><tr class="header">
 <th>package</th>
 <th>role</th>
 <th>why it is separate</th>
 </tr></thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><a href="https://github.com/Nonprofit-Open-Data-Collective/npnormalize" class="external-link"><strong>npnormalize</strong></a></td>
 <td>turns names and addresses into match keys, and fingerprints the code that made them</td>
 <td>both sides of a match must be normalized by the <em>same</em> code, or matches quietly stop being found. One package holds it; <code><a href="https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize_signature.html" class="external-link">np_normalize_signature()</a></code> makes a mismatch an error instead of a silent loss. Imported, and re-exported here unchanged.</td>
 </tr>
-<tr>
+<tr class="even">
 <td><a href="https://github.com/Nonprofit-Open-Data-Collective/matchdb" class="external-link"><strong>matchdb</strong></a></td>
 <td>alias enumeration: every name and address the IRS and 990 filers have recorded for each EIN, compiled on demand into a reference frame</td>
 <td>an organization’s <em>legal</em> name is often not the name a source list wrote down. Enumerating aliases is a data-curation problem with its own cadence and its own 10 GB, not a matching problem. Recognized by shape, so it is not a formal dependency.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>
 <a href="https://cran.r-project.org/package=reclin2" class="external-link"><strong>reclin2</strong></a> · <a href="https://cran.r-project.org/package=stringdist" class="external-link"><strong>stringdist</strong></a>
 </td>
@@ -163,14 +163,14 @@
 <col width="25%">
 <col width="25%">
 </colgroup>
-<thead><tr>
+<thead><tr class="header">
 <th>#</th>
 <th>tier</th>
 <th>owner</th>
 <th>npmatch entry points</th>
 </tr></thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>1</td>
 <td>
 <strong>alias enumeration</strong> — every name and address the entity is known by</td>
@@ -179,7 +179,7 @@
 <code><a href="reference/np_cascade.html">np_cascade()</a></code>, <code><a href="reference/np_run_batches.html">np_run_batches()</a></code> and <code><a href="reference/np_stage1_run.html">np_stage1_run()</a></code> take a matchdb reference as <code>reference</code>
 </td>
 </tr>
-<tr>
+<tr class="even">
 <td>2</td>
 <td>
 <strong>input standardization</strong> — names and addresses onto common keys</td>
@@ -188,7 +188,7 @@
 <code><a href="reference/np_query.html">np_query()</a></code> / <code><a href="reference/np_reference.html">np_reference()</a></code> → <code><a href="https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_normalize.html" class="external-link">np_normalize()</a></code>
 </td>
 </tr>
-<tr>
+<tr class="odd">
 <td>3</td>
 <td>
 <strong>data pre-prep</strong> — tokenization, inverse document frequency, name and address frequency</td>
@@ -197,7 +197,7 @@
 <code><a href="reference/np_ref_index.html">np_ref_index()</a></code>, <code><a href="https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_token_idf.html" class="external-link">np_token_idf()</a></code>, <code><a href="https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_name_freq.html" class="external-link">np_name_freq()</a></code>, <code><a href="https://nonprofit-open-data-collective.github.io/npnormalize/reference/np_addr_freq.html" class="external-link">np_addr_freq()</a></code>
 </td>
 </tr>
-<tr>
+<tr class="even">
 <td>4</td>
 <td>
 <strong>candidate generation</strong> — blocking, then fuzzy comparison</td>
@@ -206,7 +206,7 @@
 <code><a href="reference/np_block.html">np_block()</a></code>, <code><a href="reference/np_block_union.html">np_block_union()</a></code>, <code><a href="reference/np_compare.html">np_compare()</a></code>
 </td>
 </tr>
-<tr>
+<tr class="odd">
 <td>5</td>
 <td>
 <strong>tiered adjudication</strong> — score, veto, select, sort into YES / MAYBE / NO</td>
@@ -215,7 +215,7 @@
 <code><a href="reference/np_score.html">np_score()</a></code>, <code><a href="reference/np_veto.html">np_veto()</a></code>, <code><a href="reference/np_select.html">np_select()</a></code>, <code><a href="reference/np_tier.html">np_tier()</a></code>
 </td>
 </tr>
-<tr>
+<tr class="even">
 <td>6</td>
 <td>
 <strong>packaging for review</strong> — spreadsheets, LLM prompts, reports</td>
@@ -254,19 +254,19 @@
 <col width="33%">
 <col width="33%">
 </colgroup>
-<thead><tr>
+<thead><tr class="header">
 <th>side</th>
 <th>pre-wired source</th>
 <th>what else fits</th>
 </tr></thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><strong>query</strong></td>
 <td>USASpending / SAM registrants, keyed by <code>uei</code> — <code><a href="reference/np_maps.html">np_map_sam()</a></code>, <code><a href="reference/np_prepare_sam.html">np_prepare_sam()</a></code>
 </td>
 <td>any list of organization names with variable geographic detail; supply a schema map</td>
 </tr>
-<tr>
+<tr class="even">
 <td><strong>reference</strong></td>
 <td>matchdb bundles (default), or a standardized IRS EO Business Master File from NCCS, keyed by <code>ein</code> — <code><a href="reference/np_maps.html">np_map_bmf()</a></code>, <code><a href="reference/np_fetch_bmf.html">np_fetch_bmf()</a></code>
 </td>
@@ -288,10 +288,8 @@
 </h2>
 <p>Rename raw source columns onto the canonical schema so every downstream stage works on common column names.</p>
 <p><strong>subroutines</strong></p>
-<ul>
-<li>
-<code>.np_canonicalize()</code> :: apply a schema map (<code><a href="reference/np_maps.html">np_map_sam()</a></code> / <code><a href="reference/np_maps.html">np_map_bmf()</a></code>) that maps canonical fields (<code>name</code>, <code>dba</code>, <code>division</code>, <code>street</code>, <code>city</code>, <code>state</code>, <code>zip5</code>, <code>.id</code>/<code>.ein</code>) to source columns</li>
-</ul>
+<ul><li>
+<code>.np_canonicalize()</code> :: apply a schema map (<code><a href="reference/np_maps.html">np_map_sam()</a></code> / <code><a href="reference/np_maps.html">np_map_bmf()</a></code>) that maps canonical fields (<code>name</code>, <code>dba</code>, <code>division</code>, <code>street</code>, <code>city</code>, <code>state</code>, <code>zip5</code>, <code>.id</code>/<code>.ein</code>) to source columns</li></ul>
 <p><strong>process:</strong></p>
 <ol style="list-style-type: decimal">
 <li>map each source column onto its canonical field :: <code>.np_canonicalize()</code>
@@ -400,10 +398,8 @@
 <h2 id="tier-5--np_scorepairs-method--hier--combine-into-one-score">Tier 5 · <code>np_score(pairs, method = "hier")</code> — combine into one score<a class="anchor" aria-label="anchor" href="#tier-5--np_scorepairs-method--hier--combine-into-one-score"></a>
 </h2>
 <p><strong>subroutines</strong></p>
-<ul>
-<li>
-<code>.np_hier_score()</code> :: name similarity + a hierarchical geo sub-score</li>
-</ul>
+<ul><li>
+<code>.np_hier_score()</code> :: name similarity + a hierarchical geo sub-score</li></ul>
 <p><strong>process:</strong></p>
 <ol style="list-style-type: decimal">
 <li>name sub-score = the effective name similarity from <code><a href="reference/np_compare.html">np_compare()</a></code>
@@ -428,7 +424,7 @@
 </ul>
 <p><strong>process:</strong> every rule in <code>config$rules</code> runs on every pair; hits accumulate by severity (<code>;</code>-separated when more than one fires). A <strong>hard</strong> hit means impossible — <code><a href="reference/np_select.html">np_select()</a></code> drops the pair, so that EIN is out of contention. A <strong>soft</strong> hit means plausible-but-review — the pair stays eligible, and if it is the selected match <code><a href="reference/np_tier.html">np_tier()</a></code> caps it at MAYBE.</p>
 <ol style="list-style-type: decimal">
-<li>number conflict — disjoint embedded numbers (<code>Local 32</code> vs <code>Local 45</code>) -&gt; <strong>hard</strong> :: <code>.np_rule_number()</code>
+<li>number conflict — disjoint embedded numbers (<code>Local 32</code> vs <code>Local 45</code>), counting a trailing Roman numeral as a number (<code>Chapter IV</code> vs <code>Chapter 5</code>) -&gt; <strong>hard</strong> :: <code>.np_rule_number()</code>
 </li>
 <li>ordinal conflict — <code>FIRST</code> vs <code>SECOND</code> -&gt; <strong>hard</strong> :: <code>.np_rule_ordinal()</code>
 </li>
@@ -436,7 +432,7 @@
 </li>
 <li>for-profit form — query’s raw name ends in <code>LLC</code> / <code>LP</code> / <code>LLP</code> / <code>PLLC</code> -&gt; <strong>hard</strong> (no exempt org uses these) :: <code>.np_rule_forprofit()</code>
 </li>
-<li>affiliate-suffix mismatch — query <code>X</code> matched to candidate <code>X FOUNDATION</code> on a strong name match -&gt; <strong>soft</strong> (cap at MAYBE) :: <code>.np_rule_affiliate_suffix()</code>
+<li>affiliate mismatch — query <code>X</code> matched to candidate <code>X FOUNDATION</code> (or <code>X CHARITABLE FOUNDATION INC</code>) on a close name match (<code>name_key &gt;= 0.85</code>) -&gt; <strong>soft</strong> (cap at MAYBE) :: <code>.np_rule_affiliate_suffix()</code>
 </li>
 <li>government entity — query is a municipality / school district / special district / authority -&gt; <strong>soft</strong> :: <code>.np_rule_government()</code>
 </li>
@@ -462,9 +458,11 @@
 <li>drop hard-vetoed pairs</li>
 <li>pick the overall best by combined <code>score</code>; when several tie near the top, break the tie by full-name similarity :: <code>.np_overall_summary()</code>
 </li>
+<li>prefer a current legal name: if the pick matched through a DBA, observed name or inactive EIN and a <em>different</em> EIN’s active legal name matches at least as well (score at least the MAYBE threshold), move the pick there and flag <code>overall_primary_swap</code> (<code>prefer_primary</code>) :: <code>.np_prefer_primary()</code>
+</li>
 <li>also surface the best <strong>name-only</strong> and best <strong>address-only</strong> view (disagreement widens the review set) :: <code>.np_argmax_by()</code>
 </li>
-<li>compute the runner-up margin — the lead over the next-best distinct entity</li>
+<li>compute the runner-up margin — the lead over the best score of a <em>different</em> EIN</li>
 <li>flag near-ties (<code>n_close</code>, <code>tie</code>) and whether the views agree (<code>views_agree</code>)</li>
 </ol>
 </div>
@@ -478,6 +476,9 @@
 </li>
 <li>demote YES -&gt; MAYBE on a near-tie (<code>overall_margin &lt; min_margin</code>) — genuine ambiguity</li>
 <li>demote YES -&gt; MAYBE on a soft veto on the selected pair (<code>affiliate_suffix</code>, <code>government_entity</code>) — never demotes MAYBE to NO</li>
+<li>demote YES -&gt; MAYBE on a primary swap (<code>overall_primary_swap</code>) — the evidence pointed at two EINs</li>
+<li>demote YES -&gt; MAYBE when name similarity is below <code>corroborate_name_below</code> (0.90) and the house number does not agree</li>
+<li>demote YES -&gt; MAYBE when the picked EIN is inactive and none of its legal names equals the query name (<code>overall_inactive_inexact</code>; <code>hold_inactive_inexact</code>)</li>
 </ol>
 </div>
 <div class="section level2">
@@ -517,9 +518,8 @@
 <div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
-<li>
-<a href="https://opensource.org/licenses/mit-license.php" class="external-link">MIT</a> + file <a href="LICENSE-text.html">LICENSE</a>
-</li>
+<li><a href="LICENSE.html">Full license</a></li>
+<li><small><a href="https://opensource.org/licenses/mit-license.php" class="external-link">MIT</a> + file <a href="LICENSE-text.html">LICENSE</a></small></li>
 </ul>
 </div>
 

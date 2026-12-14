@@ -109,7 +109,10 @@ not just the first.</p>
 <dd><p>Both names carry embedded digit tokens and
 the two sets are disjoint — "Local 32" vs "Local 45", VFW Post 1234 vs
 Post 5678. Chapter/local/post/district numbers are identifiers, so a
-disjoint pair is a different unit of the same parent, not a typo.</p></dd>
+disjoint pair is a different unit of the same parent, not a typo. A
+Roman numeral I–XX ending the name key counts as that side's number, so
+SACRED HEART VILLAGE III vs SACRED HEART VILLAGE I conflicts and III vs 3
+agrees; a one-word name ("V") is never read as a numeral.</p></dd>
 
 <dt><code>ordinal_conflict</code> (hard)</dt>
 <dd><p>Ordinal markers present on both sides and
@@ -130,10 +133,11 @@ record it resembles. Reads <code>name_raw_x</code> because normalization strips 
 legal suffix out of <code>name_key</code>.</p></dd>
 
 <dt><code>affiliate_suffix</code> (soft)</dt>
-<dd><p>The candidate's last token is a
+<dd><p>The candidate name carries a
 subordinate-affiliate word — FOUNDATION, ENDOWMENT, AUXILIARY, BOOSTERS,
-BOOSTER — that the query name does not carry, on an otherwise strong name
-match (<code>name_key &gt;= 0.95</code>). Query "Rend Lake College" matched to "Rend
+BOOSTER — anywhere (ahead of a trailing INC as well), that the query name
+does not carry, on a close name match (<code>name_key &gt;= 0.85</code>). A query name
+cut short or run together (FOUN, FOUNDATIONFORTHE) still carries it. Query "Rend Lake College" matched to "Rend
 Lake College Foundation": the parent is absent from the reference and its
 fundraising arm absorbed the match. Often the right EIN in practice, so
 it is routed to review rather than rejected. If the query itself carries

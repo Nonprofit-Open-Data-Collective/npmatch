@@ -242,7 +242,7 @@
 <p>The three labels are the handoff. <strong>YES</strong> is confident enough to accept automatically; <strong>NO</strong> is confident enough to reject; <strong>MAYBE</strong> means <em>“a match probably exists, but I can’t be sure on name and address alone — please look.”</em> Stage 1’s job is not to be right about everything — it is to be <strong>right when it is confident and honest when it isn’t</strong>, so Stage 2’s effort goes only where it is needed.</p>
 </section><section class="level2"><h2 id="the-matching-cascade-fastest-checks-first">4. The matching cascade (fastest checks first)<a class="anchor" aria-label="anchor" href="#the-matching-cascade-fastest-checks-first"></a>
 </h2>
-<p>The multi-tier strategy runs cheapest-to-most-expensive and stops working on a source org once it is confidently placed. Exact name-and-place agreement is a fast hash lookup; the broad token search (comparing every shared distinctive word) is far costlier, so it only runs on what is still unresolved. On the 1,502 benchmark cases, <strong>the four exact passes settle ~88% of all YES matches before the expensive token search runs at all.</strong></p>
+<p>The multi-tier strategy runs cheapest-to-most-expensive and stops working on a source org once it is confidently placed. Exact name-and-place agreement is a fast hash lookup; the broad token search (comparing every shared distinctive word) is far costlier, so it only runs on what is still unresolved. On the 1,502 benchmark cases, <strong>the four exact passes settle ~90% of all YES matches before the expensive token search runs at all.</strong></p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -422,27 +422,27 @@
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Linkable nonprofit — a findable IRS record exists</td>
-<td style="text-align: right;">1187</td>
-<td style="text-align: left;">79%</td>
+<td style="text-align: right;">1199</td>
+<td style="text-align: left;">80%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Nonprofit, but not in the active IRS file</td>
-<td style="text-align: right;">113</td>
-<td style="text-align: left;">8%</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: left;">7%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Not a nonprofit (government / for-profit / person)</td>
-<td style="text-align: right;">136</td>
+<td style="text-align: right;">135</td>
 <td style="text-align: left;">9%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">No match, not otherwise classifiable</td>
-<td style="text-align: right;">22</td>
+<td style="text-align: right;">19</td>
 <td style="text-align: left;">1%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Undetermined</td>
-<td style="text-align: right;">44</td>
+<td style="text-align: right;">42</td>
 <td style="text-align: left;">3%</td>
 </tr>
 </tbody>
@@ -457,16 +457,16 @@
 <div>
 <pre class="mermaid mermaid-js" data-label="fig-flow">flowchart TD
     A["&lt;b&gt;All source orgs&lt;/b&gt;&lt;br/&gt;n = 1,502"]
-    A --&gt; Y["🟢 &lt;b&gt;YES&lt;/b&gt; · 65.2%&lt;br/&gt;auto-accept&lt;br/&gt;99.6% correct · 0.4% false-pos."]
-    A --&gt; M["🟡 &lt;b&gt;MAYBE&lt;/b&gt; · 15.8%&lt;br/&gt;→ Stage 2 review"]
-    A --&gt; N["🔴 &lt;b&gt;NO&lt;/b&gt; · 18.9%&lt;br/&gt;85.9% correct reject · 14.1% false-neg."]
-    M --&gt; M1["Confirmed match&lt;br/&gt;61%"]
-    M --&gt; M2["No match&lt;br/&gt;31%"]
-    M --&gt; M3["Needs more info&lt;br/&gt;8%"]
-    N --&gt; N1["Not a nonprofit&lt;br/&gt;43%"]
-    N --&gt; N2["Not in active BMF&lt;br/&gt;34%"]
-    N --&gt; N3["False negative&lt;br/&gt;14%"]
-    N --&gt; N4["Undetermined&lt;br/&gt;9%"]
+    A --&gt; Y["🟢 &lt;b&gt;YES&lt;/b&gt; · 65.2%&lt;br/&gt;auto-accept&lt;br/&gt;99.9% correct · 0.1% wrong EIN"]
+    A --&gt; M["🟡 &lt;b&gt;MAYBE&lt;/b&gt; · 16.2%&lt;br/&gt;→ Stage 2 review"]
+    A --&gt; N["🔴 &lt;b&gt;NO&lt;/b&gt; · 18.5%&lt;br/&gt;86.7% correct reject · 13.3% false-neg."]
+    M --&gt; M1["Pick is the match&lt;br/&gt;55%"]
+    M --&gt; M2["No match&lt;br/&gt;25%"]
+    M --&gt; M3["A different EIN is right&lt;br/&gt;20%"]
+    N --&gt; N1["Not a nonprofit&lt;br/&gt;44%"]
+    N --&gt; N2["Not in the IRS file&lt;br/&gt;30%"]
+    N --&gt; N3["False negative&lt;br/&gt;13%"]
+    N --&gt; N4["Undetermined&lt;br/&gt;12%"]
     classDef yes fill:#c7e9c0,stroke:#31a354,color:#111;
     classDef maybe fill:#fee391,stroke:#d95f0e,color:#111;
     classDef no fill:#fdcfcf,stroke:#d73027,color:#111;
@@ -495,14 +495,15 @@ Figure 1
 </ul>
 </blockquote>
 </div>
+<p>The figures below are from the December 2026 rerun against the unified (active + inactive) IRS file, with the auto-accept rules described in the workflow article, scored against the labels as corrected in December 2026.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="kable-table">
 <table class="table caption-top">
 <colgroup>
-<col style="width: 25%">
+<col style="width: 26%">
 <col style="width: 4%">
-<col style="width: 69%">
+<col style="width: 68%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">Metric</th>
@@ -512,23 +513,23 @@ Figure 1
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Recall / recovery — automatic</td>
-<td style="text-align: left;">84%</td>
+<td style="text-align: left;">81.7%</td>
 <td style="text-align: left;">of nonprofits with a findable EIN, the share auto-linked to the correct EIN</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Recall / recovery — auto + review</td>
-<td style="text-align: left;">96.5%</td>
-<td style="text-align: left;">…after a human or LLM works the MAYBE queue</td>
+<td style="text-align: left;">92.7%</td>
+<td style="text-align: left;">…if a human or LLM confirms the pick in the MAYBE queue</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Precision of assigned links</td>
-<td style="text-align: left;">~99%</td>
-<td style="text-align: left;">when an EIN is assigned, the share that are the right EIN (6 wrong of 980)</td>
+<td style="text-align: left;">99.9%</td>
+<td style="text-align: left;">when an EIN is assigned, the share that are the right EIN (1 wrong of 980)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Specificity</td>
-<td style="text-align: left;">99.0%</td>
-<td style="text-align: left;">of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (3 spurious of 297)</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (none of 303)</td>
 </tr>
 </tbody>
 </table>
@@ -543,8 +544,8 @@ Figure 1
 <colgroup>
 <col style="width: 18%">
 <col style="width: 3%">
-<col style="width: 31%">
-<col style="width: 46%">
+<col style="width: 32%">
+<col style="width: 45%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">Recall denominator</th>
@@ -555,15 +556,15 @@ Figure 1
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Achievable — matcher performance</td>
-<td style="text-align: left;">96.5%</td>
-<td style="text-align: left;">nonprofits with a findable IRS record (1,187)</td>
+<td style="text-align: left;">92.7%</td>
+<td style="text-align: left;">nonprofits with a findable IRS record (1,199)</td>
 <td style="text-align: left;">measures the algorithm itself</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Population yield — practical</td>
 <td style="text-align: left;">~85%</td>
-<td style="text-align: left;">all nonprofits, incl. those absent from the file (1,300)</td>
-<td style="text-align: left;">~1 in 11 nonprofits has no active IRS record; the inactive-file option recovers ~6%</td>
+<td style="text-align: left;">all nonprofits, incl. those absent from the file (1,306)</td>
+<td style="text-align: left;">~1 in 12 nonprofits has no IRS record; ~3% of correct links are to inactive EINs</td>
 </tr>
 </tbody>
 </table>
@@ -571,23 +572,24 @@ Figure 1
 </div>
 </div>
 <blockquote>
-<p>Of the nonprofits in the source data that have a matchable IRS record, the package recovers the correct EIN for <strong>96.5%</strong> (84% fully automatic, the rest confirmed in review), and when it assigns an EIN it is right <strong>~99%</strong> of the time. It correctly declines to link <strong>99%</strong> of the organizations that are not nonprofits or are absent from the file. The main ceiling on total recovery is IRS coverage itself — about <strong>1 in 11</strong> nonprofits has no active record — which the inactive-file option partially recovers.</p>
+<p>Of the nonprofits in the source data that have a matchable IRS record, the package recovers the correct EIN for <strong>92.7%</strong> (81.7% fully automatic, the rest as the top pick in review), and when it auto-assigns an EIN it is right <strong>99.9%</strong> of the time. It auto-linked <strong>none of the 303</strong> organizations that are not nonprofits or are absent from the file. The main ceiling on total recovery is IRS coverage itself: about <strong>1 in 12</strong> nonprofits has no IRS record.</p>
 </blockquote>
 <p>Operationally, every source org lands in one of three tiers. Here is what each means and where its errors come from.</p>
-<section class="level3"><h3 id="yes-accept-this-match-99-correct-a-wrong-ein-1-of-the-time">
-<strong>YES — “accept this match”</strong> · ~99% correct (a wrong EIN ~1% of the time)<a class="anchor" aria-label="anchor" href="#yes-accept-this-match-99-correct-a-wrong-ein-1-of-the-time"></a>
+<section class="level3"><h3 id="yes-accept-this-match-99-9-correct-a-wrong-ein-about-once-in-1000">
+<strong>YES — “accept this match”</strong> · 99.9% correct (a wrong EIN about once in 1,000)<a class="anchor" aria-label="anchor" href="#yes-accept-this-match-99-9-correct-a-wrong-ein-about-once-in-1000"></a>
 </h3>
-<p>Strong name and address agreement, no veto. Reviewer effort is light: confirm the obvious pick. <em>Why the ~1% go wrong:</em> two different organizations sharing distinctive words <strong>and</strong> an address —</p>
+<p>Strong name and address agreement, no veto. Reviewer effort is light: confirm the obvious pick. <em>Why the few go wrong:</em> two different organizations sharing distinctive words <strong>and</strong> an address —</p>
 <ul>
 <li>
-<strong>Same campus, different entity</strong> — a booster club, auxiliary, or foundation at its parent’s building (“Virtua Health” vs “Virtua Health and Rehabilitation”).</li>
+<strong>Same campus, different entity</strong> — a booster club, auxiliary, or foundation at its parent’s building (“Virtua Health” vs “Virtua Health and Rehabilitation”). <em>(The affiliate rule now routes a pick that carries FOUNDATION, ENDOWMENT, AUXILIARY or BOOSTERS when the source name does not to MAYBE, wherever the word sits.)</em>
+</li>
 <li>
 <strong>Same distinctive name, wrong entity type</strong> — “Luzerne County Housing Authority” pulled toward “Luzerne County Historical Society.” <em>(A new government-entity rule now routes most of these to MAYBE.)</em>
 </li>
 </ul></section><section class="level3"><h3 id="maybe-a-match-likely-exists-please-review-the-review-tier">
 <strong>MAYBE — “a match likely exists; please review”</strong> · the review tier<a class="anchor" aria-label="anchor" href="#maybe-a-match-likely-exists-please-review-the-review-tier"></a>
 </h3>
-<p>Of everything sent to MAYBE, <strong>61% turn out to be a real match</strong>, 31% resolve to no-match, and 8% need more information. Combined with YES, <strong>~98% of all true matches are surfaced</strong> for a reviewer to see. <em>Why a case lands here, not in YES:</em></p>
+<p>Of everything sent to MAYBE, <strong>75% have a real match</strong>: for 55% it is the algorithm’s pick, for 20% a different EIN. The other 25% have no match. Combined with YES, the correct EIN is the pick for <strong>92.7% of all true matches</strong>. <em>Why a case lands here, not in YES:</em></p>
 <ul>
 <li>
 <strong>Subset / superset names</strong> — “Nowlin Hall” vs “Nowlin Hall Apartments”: same org or a related property? Name alone can’t tell.</li>
@@ -595,10 +597,10 @@ Figure 1
 <strong>Parent vs subsidiary vs chapter</strong> — all share the distinctive words, so the algorithm surfaces them but refuses to guess which EIN.</li>
 <li>
 <strong>Cross-state parents</strong> — a national org filing under a headquarters in a different state than the local address.</li>
-</ul></section><section class="level3"><h3 id="no-no-acceptable-match-found-mostly-correct-2-of-true-matches-missed">
-<strong>NO — “no acceptable match found”</strong> · mostly correct; ~2% of true matches missed<a class="anchor" aria-label="anchor" href="#no-no-acceptable-match-found-mostly-correct-2-of-true-matches-missed"></a>
+</ul></section><section class="level3"><h3 id="no-no-acceptable-match-found-mostly-correct-3-of-true-matches-missed">
+<strong>NO — “no acceptable match found”</strong> · mostly correct; ~3% of true matches missed<a class="anchor" aria-label="anchor" href="#no-no-acceptable-match-found-mostly-correct-3-of-true-matches-missed"></a>
 </h3>
-<p>Most NO answers are right. Among the correct rejections, <strong>~50%</strong> are genuinely not nonprofits (government, for-profit, individuals), <strong>~39%</strong> are real nonprofits absent from the <em>active</em> file (foreign, brand-new, co-ops, churches), and ~10% are undetermined. The small share of <strong>false negatives</strong> happen two ways:</p>
+<p>Most NO answers are right. Among the correct rejections, <strong>~51%</strong> are genuinely not nonprofits (government, for-profit, individuals), <strong>~35%</strong> are real nonprofits absent from the IRS file (foreign, brand-new, co-ops, churches), and ~14% are undetermined. The small share of <strong>false negatives</strong> happen two ways:</p>
 <ol type="1">
 <li>
 <strong>The right candidate was never surfaced (a “blocking” miss)</strong> — the names are too different for the search to connect:
@@ -653,7 +655,7 @@ Figure 1
 </div>
 </div>
 </div>
-<p>Because YES is ~98% precise and NO is mostly correct, <strong>the real work concentrates in MAYBE</strong> — exactly where you want human judgment spent.</p>
+<p>Because YES is 99.9% precise and NO is mostly correct, <strong>the real work concentrates in MAYBE</strong> — exactly where you want human judgment spent.</p>
 </section><section class="level2"><h2 id="the-review-report">8. The review report<a class="anchor" aria-label="anchor" href="#the-review-report"></a>
 </h2>
 <p>The MAYBE queue is where a reviewer’s attention goes, and <code><a href="../reference/np_review_report.html">np_review_report()</a></code> turns it into a self-contained HTML page built for exactly that. Each source organization gets its own section, and every candidate is laid out as a <strong>side-by-side “matching form”</strong>: the two names, nonprofit type, age, size, affiliation, address, and point of contact aligned row-for-row — source on the left, IRS BMF / SAM on the right — followed by the match-score block (score, decision, name and address similarity, the cascade layer that surfaced it, and any veto). The candidate the pipeline selected floats to the top of its section, so the reviewer starts from the algorithm’s best guess and confirms or overrides it.</p>
@@ -692,14 +694,16 @@ Figure 1
 </h2>
 <ul>
 <li>
-<strong>Recovery (recall) ≈ 96.5%</strong> of nonprofits with a findable EIN — 84% fully automatic, the rest confirmed in review.</li>
+<strong>Recovery (recall) ≈ 92.7%</strong> of nonprofits with a findable EIN — 81.7% fully automatic, the rest as the top pick in review.</li>
 <li>
-<strong>Precision ≈ 99%</strong> — when an EIN is assigned, it is almost always the right one.</li>
+<strong>Precision ≈ 99.9%</strong> — when an EIN is auto-assigned, it is almost always the right one (1 wrong of 980).</li>
 <li>
-<strong>Specificity ≈ 99%</strong> — non-nonprofits and not-in-file organizations are correctly left unlinked.</li>
+<strong>Specificity ≈ 100%</strong> — non-nonprofits and not-in-file organizations are almost never auto-linked (none of 303).</li>
 <li>
 <strong>MAYBE is ~16% of cases</strong> — the focused Stage-2 queue, where most of the remaining recovery happens.</li>
-<li>The <strong>unified</strong> (active + inactive) IRS file raises the findable set — recovering ~6% more matches to historical / defunct EINs, each tagged <code>active</code> so downstream can separate current-990 matches from identity-resolution ones.</li>
+<li>The <strong>unified</strong> (active + inactive) IRS file raises the findable set — about 3% of correct links (32 of 1,112) are to historical / defunct EINs, each tagged <code>active</code> so downstream can separate current-990 matches from identity-resolution ones.</li>
+<li>
+<strong>Out of sample:</strong> 1,000 fresh SAM nonprofit registrations, labeled blind after the cascade was frozen, gave 87.2% automatic and 93.4% auto + review recall with 99.2% precision on the NCCS file (6 wrong of 789 auto-accepts), close to the development figures. Five of the seven distinct wrong auto-accepts across the NCCS and matchdb references confused a foundation or endowment with the organization it supports; the affiliate rule was then widened to hold the common direction of that mistake for review.</li>
 </ul></section><section class="level2"><h2 id="appendix-a-peek-at-the-evaluation-dataset">Appendix — a peek at the evaluation dataset<a class="anchor" aria-label="anchor" href="#appendix-a-peek-at-the-evaluation-dataset"></a>
 </h2>
 <p>Each row is one candidate the algorithm surfaced, with the fields a reviewer uses to decide. (See the companion <em>Candidate Evaluation Frame</em> vignette for full definitions.)</p>

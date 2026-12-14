@@ -73,6 +73,14 @@ best guess — also surfaces the best match under two <em>loosened</em> views:</
 <dd><p>Scored + vetoed <code>np_pairs</code> (see <code><a href="np_score.html">np_score()</a></code>, <code><a href="np_veto.html">np_veto()</a></code>).</p></dd>
 
 
+<dt id="arg-config">config<a class="anchor" aria-label="anchor" href="#arg-config"></a></dt>
+<dd><p>An <code>np_config</code> (see <code><a href="np_config.html">np_config()</a></code>). Used here: the
+tie-handling settings (<code>tie_band</code>, <code>tie_high</code>, <code>tiebreak</code>), which decide
+when the <code>overall</code> pick counts as a tie and how it is broken;
+<code>prefer_primary</code>; and the MAYBE threshold, which a swapped-to record
+must reach.</p></dd>
+
+
 <dt id="arg-include-vetoed">include_vetoed<a class="anchor" aria-label="anchor" href="#arg-include-vetoed"></a></dt>
 <dd><p>If <code>TRUE</code>, vetoed pairs remain eligible (recorded, not
 dropped). Default <code>FALSE</code>.</p></dd>
@@ -91,6 +99,22 @@ dropped). Default <code>FALSE</code>.</p></dd>
 <li><p><code>addr</code>    best by address similarity alone (name ignored).</p></li>
 </ul><p>When the three views disagree, that disagreement is itself signal for review.
 Vetoed pairs are excluded from every "best" pick by default.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="preferring-a-current-legal-name">Preferring a current legal name<a class="anchor" aria-label="anchor" href="#preferring-a-current-legal-name"></a></h2>
+
+
+<p>A reference can hold several records per EIN: the legal name, DBAs, and
+(from matchdb) names observed in other sources, some of them for inactive
+EINs. When the <code>overall</code> pick matched through a <em>secondary</em> record (a DBA
+or observed name, or an inactive EIN) and a <em>different</em> EIN matches through
+its active legal name at least as well on name similarity, scoring at least
+the MAYBE threshold, the pick moves to that EIN. The swap is recorded in
+<code>overall_primary_swap</code>, and <code><a href="np_tier.html">np_tier()</a></code> holds a swapped pick at MAYBE: the
+evidence pointed two ways, so a reviewer confirms it. Turn this off with
+<code>prefer_primary = FALSE</code> in <code><a href="np_config.html">np_config()</a></code>.</p>
+<p>The runner-up behind <code>overall_margin</code> is the best score of a <em>different</em>
+EIN, so two records of the same EIN never count as a near-tie.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

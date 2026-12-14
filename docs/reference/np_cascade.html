@@ -158,8 +158,21 @@ produced each query's chosen match. A per-stage summary is attached as
 <code>attr(result, "stages")</code>; the scored candidate union as <code>attr(result, "pairs")</code>.</p>
     </div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>With <code>verbose = TRUE</code> it reports the scoring method and decision criteria
+    <h2 id="when-a-reference-has-several-records-per-ein">When a reference has several records per EIN<a class="anchor" aria-label="anchor" href="#when-a-reference-has-several-records-per-ein"></a></h2>
+
+
+<p>A matchdb reference can hold several records for one EIN: legal-name
+versions, DBAs, and names observed in other sources, often at the same
+address. Each pass scores every record, and its own YES decisions see all of
+them. The final union keeps <strong>one record per query and EIN</strong>: the one from
+the earliest pass that found the EIN, and within that pass the first record
+listed. A December 2026 test of the alternatives (best-scoring record, legal
+record first, legal first unless another record wins by a margin) found that
+each added 1–4 wrong auto-accepts on the 1,502-case benchmark for about half
+a point of auto recall, mostly by lifting an inactive or wrong EIN whose name
+version matched the query exactly. A plain BMF reference has one record per
+EIN, and its DBA is compared on that same record, so none of this applies.</p>
+<p>With <code>verbose = TRUE</code> it reports the scoring method and decision criteria
 once, then per stage: candidates generated, YES / MAYBE / NO found, how many
 were resolved, how many remain pending, and the median YES margin.</p>
     </div>
