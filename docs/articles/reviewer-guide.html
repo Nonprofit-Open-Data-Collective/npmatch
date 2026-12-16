@@ -422,28 +422,28 @@
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Linkable nonprofit — a findable IRS record exists</td>
-<td style="text-align: right;">1199</td>
-<td style="text-align: left;">80%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">NaN%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Nonprofit, but not in the active IRS file</td>
-<td style="text-align: right;">107</td>
-<td style="text-align: left;">7%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">NaN%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Not a nonprofit (government / for-profit / person)</td>
-<td style="text-align: right;">135</td>
-<td style="text-align: left;">9%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">NaN%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">No match, not otherwise classifiable</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: left;">1%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">NaN%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Undetermined</td>
-<td style="text-align: right;">42</td>
-<td style="text-align: left;">3%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">NaN%</td>
 </tr>
 </tbody>
 </table>
@@ -455,6 +455,7 @@
 <div id="fig-flow" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div>
+
 <pre class="mermaid mermaid-js" data-label="fig-flow">flowchart TD
     A["&lt;b&gt;All source orgs&lt;/b&gt;&lt;br/&gt;n = 1,502"]
     A --&gt; Y["🟢 &lt;b&gt;YES&lt;/b&gt; · 65.2%&lt;br/&gt;auto-accept&lt;br/&gt;99.9% correct · 0.1% wrong EIN"]
@@ -495,41 +496,47 @@ Figure 1
 </ul>
 </blockquote>
 </div>
-<p>The figures below are from the December 2026 rerun against the unified (active + inactive) IRS file, with the auto-accept rules described in the workflow article, scored against the labels as corrected in December 2026.</p>
+<p>The figures below are from the December 2026 rerun against the unified (active + inactive) IRS file, with the auto-accept rules described in the workflow article, scored against the labels as corrected in December 2026. The headline figures are for the <strong>random sample</strong> of 1,000, the estimate of real-world performance. The benchmark also holds 502 deliberately difficult cases; the pooled figures for all 1,502 sit lower and are shown for reference.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="kable-table">
 <table class="table caption-top">
 <colgroup>
-<col style="width: 26%">
-<col style="width: 4%">
-<col style="width: 68%">
+<col style="width: 18%">
+<col style="width: 9%">
+<col style="width: 13%">
+<col style="width: 59%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">Metric</th>
-<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Random (n=1,000)</th>
+<th style="text-align: left;">All incl. hard (n=1,502)</th>
 <th style="text-align: left;">What it means</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Recall / recovery — automatic</td>
+<td style="text-align: left;">87.6%</td>
 <td style="text-align: left;">81.7%</td>
 <td style="text-align: left;">of nonprofits with a findable EIN, the share auto-linked to the correct EIN</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Recall / recovery — auto + review</td>
+<td style="text-align: left;">95.3%</td>
 <td style="text-align: left;">92.7%</td>
 <td style="text-align: left;">…if a human or LLM confirms the pick in the MAYBE queue</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Precision of assigned links</td>
 <td style="text-align: left;">99.9%</td>
-<td style="text-align: left;">when an EIN is assigned, the share that are the right EIN (1 wrong of 980)</td>
+<td style="text-align: left;">99.9%</td>
+<td style="text-align: left;">when an EIN is assigned, the share that are the right EIN (1 wrong of 712 random; 1 of 980 all)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Specificity</td>
 <td style="text-align: left;">100%</td>
-<td style="text-align: left;">of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (none of 303)</td>
+<td style="text-align: left;">100%</td>
+<td style="text-align: left;">of not-a-nonprofit / not-in-file orgs, the share correctly left unlinked (none of 188 random; none of 303 all)</td>
 </tr>
 </tbody>
 </table>
@@ -544,8 +551,8 @@ Figure 1
 <colgroup>
 <col style="width: 18%">
 <col style="width: 3%">
-<col style="width: 32%">
-<col style="width: 45%">
+<col style="width: 31%">
+<col style="width: 46%">
 </colgroup>
 <thead><tr class="header">
 <th style="text-align: left;">Recall denominator</th>
@@ -556,15 +563,15 @@ Figure 1
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Achievable — matcher performance</td>
-<td style="text-align: left;">92.7%</td>
-<td style="text-align: left;">nonprofits with a findable IRS record (1,199)</td>
+<td style="text-align: left;">95.3%</td>
+<td style="text-align: left;">nonprofits with a findable IRS record (812)</td>
 <td style="text-align: left;">measures the algorithm itself</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Population yield — practical</td>
-<td style="text-align: left;">~85%</td>
-<td style="text-align: left;">all nonprofits, incl. those absent from the file (1,306)</td>
-<td style="text-align: left;">~1 in 12 nonprofits has no IRS record; ~3% of correct links are to inactive EINs</td>
+<td style="text-align: left;">~86%</td>
+<td style="text-align: left;">all nonprofits, incl. those absent from the file (895)</td>
+<td style="text-align: left;">~1 in 11 nonprofits has no IRS record; ~3% of correct links are to inactive EINs</td>
 </tr>
 </tbody>
 </table>
@@ -572,7 +579,7 @@ Figure 1
 </div>
 </div>
 <blockquote>
-<p>Of the nonprofits in the source data that have a matchable IRS record, the package recovers the correct EIN for <strong>92.7%</strong> (81.7% fully automatic, the rest as the top pick in review), and when it auto-assigns an EIN it is right <strong>99.9%</strong> of the time. It auto-linked <strong>none of the 303</strong> organizations that are not nonprofits or are absent from the file. The main ceiling on total recovery is IRS coverage itself: about <strong>1 in 12</strong> nonprofits has no IRS record.</p>
+<p>In a random sample of source organizations, the package recovers the correct EIN for <strong>95.3%</strong> of nonprofits that have a matchable IRS record (87.6% fully automatic, the rest as the top pick in review), and when it auto-assigns an EIN it is right <strong>99.9%</strong> of the time. It auto-linked <strong>none of the 188</strong> organizations that are not nonprofits or are absent from the file. The main ceiling on total recovery is IRS coverage itself: about <strong>1 in 11</strong> nonprofits has no IRS record. On the deliberately hard cases recovery is lower (87.3%), which pulls the pooled figure for all 1,502 down to 92.7%.</p>
 </blockquote>
 <p>Operationally, every source org lands in one of three tiers. Here is what each means and where its errors come from.</p>
 <section class="level3"><h3 id="yes-accept-this-match-99-9-correct-a-wrong-ein-about-once-in-1000">
@@ -589,7 +596,7 @@ Figure 1
 </ul></section><section class="level3"><h3 id="maybe-a-match-likely-exists-please-review-the-review-tier">
 <strong>MAYBE — “a match likely exists; please review”</strong> · the review tier<a class="anchor" aria-label="anchor" href="#maybe-a-match-likely-exists-please-review-the-review-tier"></a>
 </h3>
-<p>Of everything sent to MAYBE, <strong>75% have a real match</strong>: for 55% it is the algorithm’s pick, for 20% a different EIN. The other 25% have no match. Combined with YES, the correct EIN is the pick for <strong>92.7% of all true matches</strong>. <em>Why a case lands here, not in YES:</em></p>
+<p>Of everything sent to MAYBE, <strong>75% have a real match</strong>: for 55% it is the algorithm’s pick, for 20% a different EIN. The other 25% have no match. Combined with YES, the correct EIN is the pick for <strong>95.3% of true matches</strong> in the random sample (92.7% with the hard cases included). <em>Why a case lands here, not in YES:</em></p>
 <ul>
 <li>
 <strong>Subset / superset names</strong> — “Nowlin Hall” vs “Nowlin Hall Apartments”: same org or a related property? Name alone can’t tell.</li>
@@ -692,15 +699,16 @@ Figure 1
 <p>Each organization returns a determination, the EIN found (if any), the source, a confidence level, and a token/cost estimate — the same structured verdict a human enumerator records, so the two mix freely (LLM triage first, humans on the residual). This is what lets the review stage scale from hundreds of cases to hundreds of thousands.</p>
 </section><section class="level2"><h2 id="where-things-stand-today">10. Where things stand today<a class="anchor" aria-label="anchor" href="#where-things-stand-today"></a>
 </h2>
+<p>Figures are for the random sample of 1,000, with the pooled figures (including the 502 hard cases) in parentheses.</p>
 <ul>
 <li>
-<strong>Recovery (recall) ≈ 92.7%</strong> of nonprofits with a findable EIN — 81.7% fully automatic, the rest as the top pick in review.</li>
+<strong>Recovery (recall) ≈ 95.3%</strong> of nonprofits with a findable EIN — 87.6% fully automatic, the rest as the top pick in review (92.7% and 81.7% pooled).</li>
 <li>
-<strong>Precision ≈ 99.9%</strong> — when an EIN is auto-assigned, it is almost always the right one (1 wrong of 980).</li>
+<strong>Precision ≈ 99.9%</strong> — when an EIN is auto-assigned, it is almost always the right one (1 wrong of 712; 1 of 980 pooled).</li>
 <li>
-<strong>Specificity ≈ 100%</strong> — non-nonprofits and not-in-file organizations are almost never auto-linked (none of 303).</li>
+<strong>Specificity ≈ 100%</strong> — non-nonprofits and not-in-file organizations are almost never auto-linked (none of 188; none of 303 pooled).</li>
 <li>
-<strong>MAYBE is ~16% of cases</strong> — the focused Stage-2 queue, where most of the remaining recovery happens.</li>
+<strong>MAYBE is ~11% of cases</strong> (~16% pooled) — the focused Stage-2 queue, where most of the remaining recovery happens.</li>
 <li>The <strong>unified</strong> (active + inactive) IRS file raises the findable set — about 3% of correct links (32 of 1,112) are to historical / defunct EINs, each tagged <code>active</code> so downstream can separate current-990 matches from identity-resolution ones.</li>
 <li>
 <strong>Out of sample:</strong> 1,000 fresh SAM nonprofit registrations, labeled blind after the cascade was frozen, gave 87.2% automatic and 93.4% auto + review recall with 99.2% precision on the NCCS file (6 wrong of 789 auto-accepts), close to the development figures. Five of the seven distinct wrong auto-accepts across the NCCS and matchdb references confused a foundation or endowment with the organization it supports; the affiliate rule was then widened to hold the common direction of that mistake for review.</li>
@@ -782,7 +790,8 @@ Figure 1
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -791,8 +800,69 @@ Figure 1
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -806,6 +876,7 @@ Figure 1
         interactiveBorder: 10,
         theme: 'light-border',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
